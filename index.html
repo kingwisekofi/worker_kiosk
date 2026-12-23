@@ -62,6 +62,13 @@
                     <span id="live-clock">00:00:00</span>
                 </div>
 
+                <!-- Expected List / Paste Roster Button -->
+                <button onclick="openExpectedModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold px-4 py-3 rounded-xl transition cursor-pointer" title="Paste or Manage Expected Roster">
+                    <i data-lucide="list-checks" class="w-5 h-5 text-emerald-400"></i>
+                    <span>Expected List</span>
+                    <span id="expected-header-badge" class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">0/0</span>
+                </button>
+
                 <!-- Site & Work Location Settings Button -->
                 <button onclick="openLocationModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold px-4 py-3 rounded-xl transition cursor-pointer" title="Configure Site & Work Location">
                     <i data-lucide="map-pin" class="w-5 h-5 text-amber-400"></i>
@@ -162,7 +169,7 @@
 
                 <form id="checkin-form" onsubmit="handleCheckIn(event)" class="mt-6 flex flex-col gap-3.5">
                     <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                        <div class="relative flex-1">
+                        <div class="relative flex-1" id="name-input-wrapper">
                             <input 
                                 type="text" 
                                 id="worker-name-input" 
@@ -181,6 +188,12 @@
                             >
                                 <i data-lucide="x" class="w-5 h-5"></i>
                             </button>
+
+                            <!-- Live Dropdown Suggestions from Expected Roster -->
+                            <div 
+                                id="expected-suggestions-dropdown" 
+                                class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900 border-2 border-emerald-500/40 rounded-2xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-800"
+                            ></div>
                         </div>
                         <button 
                             type="submit" 
@@ -291,6 +304,123 @@
             </div>
         </section>
 
+        <!-- Expected Arrivals / Roster Check-In Panel -->
+        <section id="expected-arrivals-section" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3 cursor-pointer select-none" onclick="toggleExpectedPanel()">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i data-lucide="list-checks" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h2 class="text-xl sm:text-2xl font-bold text-white">Expected Arrivals</h2>
+                            <span id="expected-panel-counts" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+                                0 pending
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-0.5">Search management's pasted list, pick badge type, add optional radio #, and check in.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button 
+                        type="button" 
+                        onclick="openExpectedModal()" 
+                        class="flex items-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
+                    >
+                        <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+                        <span>Paste List</span>
+                    </button>
+                    <button 
+                        type="button" 
+                        onclick="toggleExpectedPanel()" 
+                        id="expected-collapse-btn"
+                        class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+                        aria-label="Toggle Expected Arrivals panel"
+                    >
+                        <i data-lucide="chevron-up" id="expected-collapse-icon" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Body -->
+            <div id="expected-panel-body" class="mt-6 pt-6 border-t border-slate-800 flex flex-col gap-5">
+                <!-- Search & Filter Pills -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input 
+                            type="text" 
+                            id="search-expected-input" 
+                            oninput="renderExpectedArrivals()"
+                            placeholder="Search expected name, vendor, or ID..." 
+                            autocomplete="off"
+                            class="w-full h-12 bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl pl-11 pr-10 text-base text-white placeholder-slate-500 outline-none transition"
+                        >
+                        <button 
+                            type="button" 
+                            id="clear-expected-search-btn"
+                            onclick="clearExpectedSearch()"
+                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800"
+                            aria-label="Clear search"
+                        >
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Filter Pills: Pending, Checked In, All -->
+                    <div class="flex items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 self-start md:self-auto" role="tablist">
+                        <button 
+                            type="button" 
+                            id="expected-filter-pending"
+                            onclick="setExpectedFilter('pending')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-500 text-slate-950"
+                        >
+                            Pending (<span id="count-filter-pending">0</span>)
+                        </button>
+                        <button 
+                            type="button" 
+                            id="expected-filter-checked"
+                            onclick="setExpectedFilter('checked')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white"
+                        >
+                            Checked In (<span id="count-filter-checked">0</span>)
+                        </button>
+                        <button 
+                            type="button" 
+                            id="expected-filter-all"
+                            onclick="setExpectedFilter('all')"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white"
+                        >
+                            All (<span id="count-filter-all">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expected Workers List -->
+                <div id="expected-workers-list" class="flex flex-col gap-3 max-h-[520px] overflow-y-auto pr-1">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Empty State when no expected names added -->
+                <div id="empty-expected-state" class="py-10 text-center flex flex-col items-center justify-center bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-emerald-400 mb-3">
+                        <i data-lucide="clipboard-paste" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-200">No Expected List Loaded</h3>
+                    <p class="text-slate-400 text-sm max-w-md mt-1 px-4">Paste the list of expected names from management so you can quickly search, pick badge type, assign a radio, and check them in.</p>
+                    <button 
+                        type="button" 
+                        onclick="openExpectedModal()" 
+                        class="mt-4 px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl flex items-center gap-2 transition cursor-pointer"
+                    >
+                        <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+                        <span>Paste Expected Names</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- Currently Inside Workers Section -->
         <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex-1 flex flex-col">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
@@ -333,6 +463,132 @@
 
     <!-- Toast Notification Banner (Non-blocking feedback) -->
     <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+
+    <!-- Modal 0: Paste Expected List Modal -->
+    <div id="expected-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 hidden items-center justify-center p-4 sm:p-6">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl fade-in">
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i data-lucide="clipboard-paste" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-white">Paste Expected List</h3>
+                        <p class="text-xs sm:text-sm text-slate-400">One name per line — numbers, bullets & duplicates are cleaned automatically</p>
+                    </div>
+                </div>
+                <button onclick="closeExpectedModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer" aria-label="Close modal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
+                <!-- Default Batch Settings -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-6">
+                        <label for="paste-default-vendor" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Default Vendor / Company <span class="font-normal text-slate-500">(Optional)</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="paste-default-vendor" 
+                            list="vendor-suggestions-list"
+                            placeholder="e.g., ABC Contracting" 
+                            autocomplete="off"
+                            class="w-full h-12 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-xl px-3.5 text-sm font-semibold text-white placeholder-slate-500 outline-none transition"
+                        >
+                    </div>
+                    <div class="sm:col-span-6">
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Default Badge Type
+                        </span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button 
+                                type="button" 
+                                id="paste-badge-btn-BB"
+                                onclick="selectPasteBadgeType('BB')"
+                                class="h-12 rounded-xl border-2 border-sky-500 bg-sky-500/20 text-sky-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition"
+                            >
+                                <span class="text-sm font-black text-sky-300">BB</span>
+                                <span class="text-[9px] font-semibold opacity-90">Blue</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                id="paste-badge-btn-YB"
+                                onclick="selectPasteBadgeType('YB')"
+                                class="h-12 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-amber-500/50 hover:text-amber-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition"
+                            >
+                                <span class="text-sm font-black">YB</span>
+                                <span class="text-[9px] font-semibold opacity-90">Yellow</span>
+                            </button>
+                            <button 
+                                type="button" 
+                                id="paste-badge-btn-VB"
+                                onclick="selectPasteBadgeType('VB')"
+                                class="h-12 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-purple-500/50 hover:text-purple-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition"
+                            >
+                                <span class="text-sm font-black">VB</span>
+                                <span class="text-[9px] font-semibold opacity-90">Visitor</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paste Textarea -->
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="paste-roster-textarea" class="text-sm font-bold text-slate-300">
+                            Expected Worker Names
+                        </label>
+                        <span id="paste-live-count" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">
+                            0 names detected
+                        </span>
+                    </div>
+                    <textarea 
+                        id="paste-roster-textarea" 
+                        rows="8" 
+                        oninput="updatePastePreviewCount()"
+                        placeholder="Paste names here, e.g.:&#10;1. Ahmed Ali&#10;2. Mohammed Hassan, Gulf Tech, ID-402&#10;- Ravi Kumar | Apex Electric&#10;• Sarah Jenkins"
+                        class="w-full bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl p-4 text-sm sm:text-base font-medium text-white placeholder-slate-500 outline-none resize-y leading-relaxed transition"
+                    ></textarea>
+                    <p class="text-xs text-slate-400 mt-1.5">Tip: Also supports comma (<code class="text-slate-300">,</code>), tab, or pipe (<code class="text-slate-300">|</code>) separated format: <span class="text-slate-300 font-mono">Full Name, Vendor, ID No.</span></p>
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/60 rounded-b-3xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <button 
+                    type="button" 
+                    onclick="clearExpectedRoster()" 
+                    class="py-3 px-4 bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700/60 text-slate-300 hover:text-rose-300 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Clear Expected List</span>
+                </button>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button 
+                        type="button" 
+                        onclick="importExpectedRoster('replace')" 
+                        class="py-3.5 px-5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+                    >
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span>Replace Roster</span>
+                    </button>
+                    <button 
+                        type="button" 
+                        onclick="importExpectedRoster('add')" 
+                        class="py-3.5 px-6 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition cursor-pointer"
+                    >
+                        <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span>Add to Roster</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal 1: Full Activity Log -->
     <div id="log-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 hidden items-center justify-center p-4 sm:p-6">
@@ -409,7 +665,7 @@
             </div>
             <h3 class="text-2xl font-bold text-white">Reset Kiosk Data?</h3>
             <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-                Choose whether to clear only the active on-site list or wipe all saved history logs. We recommend exporting a CSV backup first.
+                Choose whether to clear only the active on-site list or wipe all saved history logs and expected roster. We recommend exporting a CSV backup first.
             </p>
 
             <div class="mt-6 flex flex-col gap-3">
@@ -424,7 +680,7 @@
                 <button onclick="resetEverything()" class="w-full py-3.5 px-4 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-left flex items-center justify-between transition cursor-pointer">
                     <div>
                         <div class="text-base">Clear All Data & Logs</div>
-                        <div class="text-xs text-rose-100/80 font-normal">Permanently deletes occupancy & history</div>
+                        <div class="text-xs text-rose-100/80 font-normal">Permanently deletes occupancy, history & expected list</div>
                     </div>
                     <i data-lucide="trash-2" class="w-5 h-5 shrink-0"></i>
                 </button>
@@ -640,11 +896,16 @@
         const STORAGE_KEY_KNOWN = 'sitepass_known_names_v1';
         const STORAGE_KEY_LOCATIONS = 'sitepass_locations_v1';
         const STORAGE_KEY_WA_PHONE = 'sitepass_wa_recipient_v1';
+        const STORAGE_KEY_EXPECTED = 'sitepass_expected_roster_v1';
 
         // Application State
         let activeWorkers = []; // Array of { id, name, workerIdNo, vendorName, badgeType, checkInTime, siteLocation, workLocation, hasRadio, radioNumber }
         let activityLogs = [];  // Array of { id, name, workerIdNo, vendorName, badgeType, action: 'IN' | 'OUT', timestamp, durationStr, siteLocation, workLocation, hasRadio, radioNumber }
         let knownNames = [];    // Array of recent unique worker profiles { name, workerIdNo, vendorName, badgeType } (or legacy strings)
+        let expectedRoster = []; // Array of { id, name, vendorName, workerIdNo, badgeType, radioEnabled, radioNumber }
+        let expectedFilter = 'pending'; // 'pending' | 'checked' | 'all'
+        let expectedPanelExpanded = true;
+        let selectedPasteBadgeType = 'BB';
         let selectedBadgeType = 'BB'; // Default badge type: 'BB' | 'YB' | 'VB'
         let siteLocation = '';  // Manual Site Location
         let workLocation = '';  // Manual Work Location
@@ -694,6 +955,17 @@
             });
         }
 
+        function selectPasteBadgeType(code) {
+            selectedPasteBadgeType = normalizeBadgeType(code);
+            ['BB', 'YB', 'VB'].forEach(key => {
+                const btn = document.getElementById(`paste-badge-btn-${key}`);
+                if (!btn) return;
+                const isSelected = key === selectedPasteBadgeType;
+                const meta = BADGE_META[key];
+                btn.className = `h-12 rounded-xl border-2 ${isSelected ? meta.activeBtnClass : meta.inactiveBtnClass} font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition`;
+            });
+        }
+
         // Update Live Date & Clock
         function updateClock() {
             const now = new Date();
@@ -729,6 +1001,7 @@
                 localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(activeWorkers));
                 localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(activityLogs));
                 localStorage.setItem(STORAGE_KEY_KNOWN, JSON.stringify(knownNames));
+                localStorage.setItem(STORAGE_KEY_EXPECTED, JSON.stringify(expectedRoster));
                 localStorage.setItem(STORAGE_KEY_LOCATIONS, JSON.stringify({
                     siteLocation: siteLocation,
                     workLocation: workLocation
@@ -747,12 +1020,14 @@
                 const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
                 const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
                 const savedKnown = localStorage.getItem(STORAGE_KEY_KNOWN);
+                const savedExpected = localStorage.getItem(STORAGE_KEY_EXPECTED);
                 const savedLocations = localStorage.getItem(STORAGE_KEY_LOCATIONS);
                 const savedPhone = localStorage.getItem(STORAGE_KEY_WA_PHONE);
 
                 activeWorkers = savedActive ? JSON.parse(savedActive) : [];
                 activityLogs = savedLogs ? JSON.parse(savedLogs) : [];
                 knownNames = savedKnown ? JSON.parse(savedKnown) : [];
+                expectedRoster = savedExpected ? JSON.parse(savedExpected) : [];
 
                 if (savedLocations) {
                     const parsedLoc = JSON.parse(savedLocations);
@@ -764,16 +1039,521 @@
                 }
 
                 savedWaPhone = typeof savedPhone === 'string' ? savedPhone : '';
+                expectedPanelExpanded = expectedRoster.length > 0;
             } catch (err) {
                 console.warn('Could not load saved kiosk data from localStorage:', err);
                 activeWorkers = [];
                 activityLogs = [];
                 knownNames = [];
+                expectedRoster = [];
                 siteLocation = '';
                 workLocation = '';
                 savedWaPhone = '';
+                expectedPanelExpanded = true;
             }
         }
+
+        // ============================================================
+        // EXPECTED ROSTER / PASTE LIST LOGIC
+        // ============================================================
+
+        function parsePastedRoster(rawText, defaultVendor = '', defaultBadge = 'BB') {
+            const lines = String(rawText || '').split(/\r?\n/);
+            const seen = new Set();
+            const parsed = [];
+
+            lines.forEach(line => {
+                // Strip leading whitespace, numbering (e.g., "1. ", "12) "), bullets ("- ", "• ", "* ")
+                let cleaned = line.trim().replace(/^(?:\d+[\.\)\-:]|\-|\*|•|–|—)\s+/, '').trim();
+                if (!cleaned) return;
+
+                let name = '';
+                let vendor = defaultVendor ? formatWorkerName(defaultVendor) : '';
+                let workerIdNo = '';
+
+                // Support comma, tab, or pipe separated values: Name, Vendor, ID No.
+                let parts = null;
+                if (cleaned.includes('\t')) {
+                    parts = cleaned.split('\t').map(p => p.trim());
+                } else if (cleaned.includes('|')) {
+                    parts = cleaned.split('|').map(p => p.trim());
+                } else if (cleaned.includes(',')) {
+                    parts = cleaned.split(',').map(p => p.trim());
+                }
+
+                if (parts && parts.length > 0) {
+                    name = formatWorkerName(parts[0]);
+                    if (parts[1]) vendor = formatWorkerName(parts[1]);
+                    if (parts[2]) workerIdNo = parts[2].toUpperCase();
+                } else {
+                    name = formatWorkerName(cleaned);
+                }
+
+                if (!name) return;
+                const key = name.toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+
+                parsed.push({
+                    id: 'exp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '_' + parsed.length,
+                    name: name,
+                    vendorName: vendor,
+                    workerIdNo: workerIdNo,
+                    badgeType: normalizeBadgeType(defaultBadge),
+                    radioEnabled: false,
+                    radioNumber: ''
+                });
+            });
+
+            return parsed;
+        }
+
+        function updatePastePreviewCount() {
+            const textarea = document.getElementById('paste-roster-textarea');
+            const badge = document.getElementById('paste-live-count');
+            if (!textarea || !badge) return;
+
+            const parsed = parsePastedRoster(textarea.value, '', selectedPasteBadgeType);
+            const count = parsed.length;
+            badge.textContent = `${count} ${count === 1 ? 'name' : 'names'} detected`;
+            badge.className = count > 0
+                ? 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700';
+        }
+
+        function openExpectedModal() {
+            const modal = document.getElementById('expected-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            selectPasteBadgeType(selectedPasteBadgeType);
+            updatePastePreviewCount();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+            setTimeout(() => {
+                const ta = document.getElementById('paste-roster-textarea');
+                if (ta) ta.focus();
+            }, 50);
+        }
+
+        function closeExpectedModal() {
+            const modal = document.getElementById('expected-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function importExpectedRoster(mode = 'add') {
+            const textarea = document.getElementById('paste-roster-textarea');
+            const vendorInput = document.getElementById('paste-default-vendor');
+            const rawText = textarea ? textarea.value : '';
+            const defaultVendor = vendorInput ? vendorInput.value.trim() : '';
+
+            const incoming = parsePastedRoster(rawText, defaultVendor, selectedPasteBadgeType);
+            if (incoming.length === 0) {
+                showToast('No names found to import. Paste at least one name.', 'warning');
+                if (textarea) textarea.focus();
+                return;
+            }
+
+            let addedCount = 0;
+            if (mode === 'replace') {
+                expectedRoster = incoming;
+                addedCount = incoming.length;
+            } else {
+                const existingLower = new Set(expectedRoster.map(item => item.name.toLowerCase()));
+                incoming.forEach(item => {
+                    if (!existingLower.has(item.name.toLowerCase())) {
+                        expectedRoster.push(item);
+                        existingLower.add(item.name.toLowerCase());
+                        addedCount++;
+                    }
+                });
+            }
+
+            if (textarea) textarea.value = '';
+            expectedPanelExpanded = true;
+            expectedFilter = 'pending';
+            saveToStorage();
+            renderAll();
+            closeExpectedModal();
+
+            if (mode === 'replace') {
+                showToast(`Replaced roster with ${addedCount} expected ${addedCount === 1 ? 'worker' : 'workers'}.`, 'success');
+            } else if (addedCount > 0) {
+                showToast(`Added ${addedCount} new ${addedCount === 1 ? 'worker' : 'workers'} to Expected List.`, 'success');
+            } else {
+                showToast('All pasted names are already on the Expected List.', 'info');
+            }
+        }
+
+        function clearExpectedRoster() {
+            if (expectedRoster.length === 0) {
+                showToast('Expected List is already empty.', 'info');
+                return;
+            }
+            expectedRoster = [];
+            saveToStorage();
+            renderAll();
+            closeExpectedModal();
+            showToast('Expected List cleared.', 'info');
+        }
+
+        function toggleExpectedPanel() {
+            expectedPanelExpanded = !expectedPanelExpanded;
+            syncExpectedPanelVisibility();
+        }
+
+        function syncExpectedPanelVisibility() {
+            const body = document.getElementById('expected-panel-body');
+            const icon = document.getElementById('expected-collapse-icon');
+            if (!body) return;
+            if (expectedPanelExpanded) {
+                body.classList.remove('hidden');
+                if (icon) icon.setAttribute('data-lucide', 'chevron-up');
+            } else {
+                body.classList.add('hidden');
+                if (icon) icon.setAttribute('data-lucide', 'chevron-down');
+            }
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+        }
+
+        function setExpectedFilter(filter) {
+            expectedFilter = filter;
+            const styles = {
+                active: 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-500 text-slate-950',
+                inactive: 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white'
+            };
+            ['pending', 'checked', 'all'].forEach(key => {
+                const btn = document.getElementById(`expected-filter-${key}`);
+                if (btn) btn.className = key === filter ? styles.active : styles.inactive;
+            });
+            renderExpectedArrivals();
+        }
+
+        function clearExpectedSearch() {
+            const input = document.getElementById('search-expected-input');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            renderExpectedArrivals();
+        }
+
+        function setExpectedWorkerBadge(expId, badgeCode) {
+            const item = expectedRoster.find(w => w.id === expId);
+            if (!item) return;
+            item.badgeType = normalizeBadgeType(badgeCode);
+            saveToStorage();
+            renderExpectedArrivals();
+        }
+
+        function toggleExpectedWorkerRadio(expId) {
+            const item = expectedRoster.find(w => w.id === expId);
+            if (!item) return;
+            item.radioEnabled = !item.radioEnabled;
+            if (!item.radioEnabled) item.radioNumber = '';
+            saveToStorage();
+            renderExpectedArrivals();
+            if (item.radioEnabled) {
+                setTimeout(() => {
+                    const input = document.getElementById(`exp-radio-input-${expId}`);
+                    if (input) input.focus();
+                }, 30);
+            }
+        }
+
+        function updateExpectedWorkerRadioNum(expId, value) {
+            const item = expectedRoster.find(w => w.id === expId);
+            if (!item) return;
+            item.radioNumber = String(value || '');
+            saveToStorage();
+        }
+
+        function checkInFromExpected(expId) {
+            const item = expectedRoster.find(w => w.id === expId);
+            if (!item) return;
+
+            const hasRadio = Boolean(item.radioEnabled) || Boolean((item.radioNumber || '').trim());
+            const radioNum = (item.radioNumber || '').trim();
+            performCheckIn(
+                item.name,
+                item.vendorName || '',
+                normalizeBadgeType(item.badgeType),
+                hasRadio,
+                radioNum,
+                item.workerIdNo || ''
+            );
+
+            // Clear search bar so the guard can immediately type the next person
+            const searchInput = document.getElementById('search-expected-input');
+            if (searchInput && searchInput.value.trim()) {
+                searchInput.value = '';
+            }
+            renderExpectedArrivals();
+        }
+
+        function getActiveWorkerMatch(name) {
+            const lower = String(name || '').toLowerCase();
+            return activeWorkers.find(w => w.name.toLowerCase() === lower) || null;
+        }
+
+        function renderExpectedArrivals() {
+            const listEl = document.getElementById('expected-workers-list');
+            const emptyState = document.getElementById('empty-expected-state');
+            const searchInput = document.getElementById('search-expected-input');
+            const clearSearchBtn = document.getElementById('clear-expected-search-btn');
+            const headerBadge = document.getElementById('expected-header-badge');
+            const panelCounts = document.getElementById('expected-panel-counts');
+            const pendingCountEl = document.getElementById('count-filter-pending');
+            const checkedCountEl = document.getElementById('count-filter-checked');
+            const allCountEl = document.getElementById('count-filter-all');
+
+            const total = expectedRoster.length;
+            let checkedCount = 0;
+            expectedRoster.forEach(item => {
+                if (getActiveWorkerMatch(item.name)) checkedCount++;
+            });
+            const pendingCount = Math.max(0, total - checkedCount);
+
+            if (headerBadge) headerBadge.textContent = `${pendingCount}/${total}`;
+            if (panelCounts) {
+                panelCounts.textContent = total === 0
+                    ? '0 expected'
+                    : `${pendingCount} pending • ${checkedCount} on-site`;
+            }
+            if (pendingCountEl) pendingCountEl.textContent = pendingCount;
+            if (checkedCountEl) checkedCountEl.textContent = checkedCount;
+            if (allCountEl) allCountEl.textContent = total;
+
+            syncExpectedPanelVisibility();
+
+            if (!listEl || !emptyState) return;
+
+            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            if (clearSearchBtn) {
+                clearSearchBtn.classList.toggle('hidden', query.length === 0);
+            }
+
+            if (total === 0) {
+                listEl.innerHTML = '';
+                listEl.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            listEl.classList.remove('hidden');
+
+            const filtered = expectedRoster.filter(item => {
+                const isActive = Boolean(getActiveWorkerMatch(item.name));
+                if (expectedFilter === 'pending' && isActive) return false;
+                if (expectedFilter === 'checked' && !isActive) return false;
+
+                if (!query) return true;
+                return (
+                    item.name.toLowerCase().includes(query) ||
+                    (item.vendorName && item.vendorName.toLowerCase().includes(query)) ||
+                    (item.workerIdNo && item.workerIdNo.toLowerCase().includes(query))
+                );
+            });
+
+            if (filtered.length === 0) {
+                const msg = expectedFilter === 'pending' && pendingCount === 0
+                    ? 'All expected workers are currently checked in!'
+                    : `No ${expectedFilter === 'all' ? '' : expectedFilter + ' '}expected workers match your filter.`;
+                listEl.innerHTML = `
+                    <div class="py-8 px-4 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl text-sm font-semibold">
+                        ${escapeHtml(msg)}
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const activeMatch = getActiveWorkerMatch(item.name);
+                const badgeCode = normalizeBadgeType(item.badgeType);
+                const hasRadio = Boolean(item.radioEnabled);
+                const radioNum = item.radioNumber || '';
+
+                if (activeMatch) {
+                    const activeBadge = getBadgeInfo(activeMatch.badgeType);
+                    const activeRadioTag = activeMatch.hasRadio
+                        ? (activeMatch.radioNumber ? ` • Radio #${escapeHtml(activeMatch.radioNumber)}` : ' • Radio')
+                        : '';
+                    return `
+                        <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                        On-Site
+                                    </span>
+                                    <span class="text-base sm:text-lg font-bold text-white break-words">${escapeHtml(item.name)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${activeBadge.pillClass}">${activeBadge.code}</span>
+                                </div>
+                                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                                    ${item.vendorName ? `<span>${escapeHtml(item.vendorName)}</span>` : ''}
+                                    ${item.workerIdNo ? `<span class="font-mono text-slate-300">ID: ${escapeHtml(item.workerIdNo)}</span>` : ''}
+                                    <span class="text-emerald-300/90 font-medium">In at ${formatTimeShort(activeMatch.checkInTime)}${activeRadioTag}</span>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="performCheckOut('${escapeHtml(activeMatch.id)}')"
+                                class="px-4 py-2.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95"
+                            >
+                                <i data-lucide="log-out" class="w-4 h-4"></i>
+                                <span>Check Out</span>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                // Pending Expected Worker Row with Inline Controls
+                const badgeBtns = ['BB', 'YB', 'VB'].map(code => {
+                    const isSelected = code === badgeCode;
+                    const meta = BADGE_META[code];
+                    return `
+                        <button 
+                            type="button" 
+                            onclick="setExpectedWorkerBadge('${escapeHtml(item.id)}', '${code}')"
+                            title="${meta.label}"
+                            class="h-10 px-3 rounded-xl border-2 text-xs font-black transition cursor-pointer ${isSelected ? meta.activeBtnClass : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-slate-600'}"
+                        >
+                            ${code}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 transition fade-in">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-base sm:text-lg font-bold text-white break-words leading-snug">${escapeHtml(item.name)}</div>
+                            ${(item.vendorName || item.workerIdNo) ? `
+                                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                                    ${item.vendorName ? `<span class="inline-flex items-center gap-1 text-slate-300 font-semibold"><i data-lucide="building" class="w-3.5 h-3.5 text-sky-400"></i>${escapeHtml(item.vendorName)}</span>` : ''}
+                                    ${item.workerIdNo ? `<span class="inline-flex items-center gap-1 font-mono text-slate-300"><i data-lucide="id-card" class="w-3.5 h-3.5 text-slate-400"></i>ID: ${escapeHtml(item.workerIdNo)}</span>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <!-- Compact BB / YB / VB Selector -->
+                            <div class="flex items-center gap-1" role="group" aria-label="Badge Type">
+                                ${badgeBtns}
+                            </div>
+
+                            <!-- Quick Radio Toggle & Optional Radio # Input -->
+                            <div class="flex items-center gap-1.5">
+                                <button 
+                                    type="button" 
+                                    onclick="toggleExpectedWorkerRadio('${escapeHtml(item.id)}')"
+                                    title="Toggle Radio Assignment"
+                                    class="h-10 px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer ${hasRadio ? 'bg-violet-500/20 border-violet-500/60 text-violet-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-violet-500/40 hover:text-violet-300'}"
+                                >
+                                    <i data-lucide="radio" class="w-4 h-4"></i>
+                                    <span>${hasRadio ? 'Radio' : 'No Radio'}</span>
+                                </button>
+                                ${hasRadio ? `
+                                    <input 
+                                        type="text" 
+                                        id="exp-radio-input-${escapeHtml(item.id)}"
+                                        value="${escapeHtml(radioNum)}"
+                                        oninput="updateExpectedWorkerRadioNum('${escapeHtml(item.id)}', this.value)"
+                                        placeholder="R-04"
+                                        autocomplete="off"
+                                        class="h-10 w-24 bg-slate-900 border-2 border-violet-500/60 focus:border-violet-400 rounded-xl px-2.5 text-xs font-bold text-violet-200 placeholder-slate-500 outline-none"
+                                    >
+                                ` : ''}
+                            </div>
+
+                            <!-- Bold Green Check In Button -->
+                            <button 
+                                type="button" 
+                                onclick="checkInFromExpected('${escapeHtml(item.id)}')"
+                                class="h-10 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                            >
+                                <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
+                                <span>Check In</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+        }
+
+        // Main Check-In Input Live Suggestions Dropdown from Pending Expected Roster
+        function renderExpectedSuggestionsDropdown() {
+            const input = document.getElementById('worker-name-input');
+            const dropdown = document.getElementById('expected-suggestions-dropdown');
+            if (!input || !dropdown) return;
+
+            const query = input.value.trim().toLowerCase();
+            if (!query || expectedRoster.length === 0) {
+                dropdown.classList.add('hidden');
+                dropdown.innerHTML = '';
+                return;
+            }
+
+            const matches = expectedRoster.filter(item => {
+                if (getActiveWorkerMatch(item.name)) return false; // Pending only
+                return (
+                    item.name.toLowerCase().includes(query) ||
+                    (item.vendorName && item.vendorName.toLowerCase().includes(query)) ||
+                    (item.workerIdNo && item.workerIdNo.toLowerCase().includes(query))
+                );
+            }).slice(0, 6);
+
+            if (matches.length === 0) {
+                dropdown.classList.add('hidden');
+                dropdown.innerHTML = '';
+                return;
+            }
+
+            dropdown.innerHTML = matches.map(item => {
+                const badge = getBadgeInfo(item.badgeType);
+                const vendorTag = item.vendorName ? ` • ${escapeHtml(item.vendorName)}` : '';
+                const idTag = item.workerIdNo ? ` • ID: ${escapeHtml(item.workerIdNo)}` : '';
+                return `
+                    <button 
+                        type="button" 
+                        onclick="selectExpectedSuggestion('${escapeHtml(item.id)}')"
+                        class="w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer"
+                    >
+                        <div class="min-w-0">
+                            <div class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(item.name)}</div>
+                            <div class="text-xs text-slate-400 truncate">Expected${vendorTag}${idTag}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border shrink-0 ${badge.pillClass}">${badge.code}</span>
+                    </button>
+                `;
+            }).join('');
+
+            dropdown.classList.remove('hidden');
+        }
+
+        function selectExpectedSuggestion(expId) {
+            const item = expectedRoster.find(w => w.id === expId);
+            if (!item) return;
+
+            const nameInput = document.getElementById('worker-name-input');
+            const vendorInput = document.getElementById('vendor-name-input');
+            const idInput = document.getElementById('worker-id-input');
+            const clearBtn = document.getElementById('clear-input-btn');
+            const dropdown = document.getElementById('expected-suggestions-dropdown');
+
+            if (nameInput) nameInput.value = item.name;
+            if (vendorInput) vendorInput.value = item.vendorName || '';
+            if (idInput) idInput.value = item.workerIdNo || '';
+            selectBadgeType(item.badgeType || 'BB');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (nameInput) nameInput.focus();
+        }
+
+        // ============================================================
+        // EXISTING CHECK-IN / CHECK-OUT / RADIO / LOG / WHATSAPP LOGIC
+        // ============================================================
 
         // Toggle Radio Number Input Visibility on Check-In Form
         function toggleCheckInRadioInput() {
@@ -801,6 +1581,7 @@
             const vendorInput = document.getElementById('vendor-name-input');
             const radioCheckbox = document.getElementById('radio-assigned-checkbox');
             const radioNumInput = document.getElementById('radio-number-input');
+            const dropdown = document.getElementById('expected-suggestions-dropdown');
             const rawName = input.value;
 
             if (!rawName || !rawName.trim()) {
@@ -821,6 +1602,7 @@
             if (idInput) idInput.value = '';
             if (vendorInput) vendorInput.value = '';
             if (radioCheckbox) radioCheckbox.checked = false;
+            if (dropdown) dropdown.classList.add('hidden');
             toggleCheckInRadioInput();
             document.getElementById('clear-input-btn').classList.add('hidden');
             input.focus();
@@ -1107,17 +1889,20 @@
             const list = document.getElementById('recent-workers-list');
             const vendorDatalist = document.getElementById('vendor-suggestions-list');
 
-            // Populate vendor autocomplete suggestions from recent & logged vendors
+            // Populate vendor autocomplete suggestions from recent, expected & logged vendors
             if (vendorDatalist) {
                 const vendorSet = new Set();
                 knownNames.forEach(item => {
                     if (item && typeof item === 'object' && item.vendorName) vendorSet.add(item.vendorName);
                 });
+                expectedRoster.forEach(item => {
+                    if (item && item.vendorName) vendorSet.add(item.vendorName);
+                });
                 activityLogs.forEach(log => {
                     if (log.vendorName && log.vendorName !== 'Direct / Unspecified') vendorSet.add(log.vendorName);
                 });
                 vendorDatalist.innerHTML = Array.from(vendorSet)
-                    .slice(0, 15)
+                    .slice(0, 20)
                     .map(v => `<option value="${escapeHtml(v)}"></option>`)
                     .join('');
             }
@@ -1369,12 +2154,14 @@
             renderLocationBanner();
             renderOccupancyStats();
             renderQuickReEntry();
+            renderExpectedArrivals();
             renderActiveWorkers();
             renderLogTable();
             if (typeof lucide !== 'undefined' && lucide.createIcons) {
                 lucide.createIcons();
             }
         }
+
         // Build CSV Content & File Object Helper
         function buildCSVData() {
             const headers = ['Worker Name', 'ID No.', 'Vendor Name', 'Badge Code', 'Badge Type', 'Action', 'Radio Assigned', 'Radio Number', 'Site Location', 'Work Location', 'Date', 'Time', 'ISO Timestamp', 'Time On-Site'];
@@ -1741,17 +2528,20 @@
             activeWorkers = [];
             activityLogs = [];
             knownNames = [];
+            expectedRoster = [];
             saveToStorage();
             renderAll();
             closeResetModal();
-            showToast('All attendance logs & occupancy cleared.', 'info');
+            showToast('All attendance logs, occupancy & expected list cleared.', 'info');
         }
 
         // Clear Input Helper
         function clearNameInput() {
             const input = document.getElementById('worker-name-input');
+            const dropdown = document.getElementById('expected-suggestions-dropdown');
             input.value = '';
             document.getElementById('clear-input-btn').classList.add('hidden');
+            if (dropdown) dropdown.classList.add('hidden');
             input.focus();
         }
 
@@ -1799,6 +2589,9 @@
 
             const nameInput = document.getElementById('worker-name-input');
             const clearBtn = document.getElementById('clear-input-btn');
+            const dropdown = document.getElementById('expected-suggestions-dropdown');
+            const wrapper = document.getElementById('name-input-wrapper');
+
             if (nameInput && clearBtn) {
                 nameInput.addEventListener('input', () => {
                     if (nameInput.value.trim().length > 0) {
@@ -1806,8 +2599,20 @@
                     } else {
                         clearBtn.classList.add('hidden');
                     }
+                    renderExpectedSuggestionsDropdown();
+                });
+
+                nameInput.addEventListener('focus', () => {
+                    renderExpectedSuggestionsDropdown();
                 });
             }
+
+            // Close suggestions dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (dropdown && wrapper && !wrapper.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
         }
 
         if (document.readyState === 'loading') {

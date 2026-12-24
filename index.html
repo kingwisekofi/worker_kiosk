@@ -189,6 +189,22 @@
                     </button>
                 </div>
 
+                <!-- Today's Overall Total Breakdown (Close-of-Duty Summary) -->
+                <div class="mb-4 rounded-2xl bg-slate-950/70 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-1.5 font-bold text-slate-300">
+                        <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Today's Total:</span>
+                        <span id="today-total-entries-count" class="text-white font-black">0</span>
+                    </div>
+                    <div class="flex items-center gap-2 font-extrabold">
+                        <span class="text-sky-300">BB: <span id="today-badge-count-BB" class="text-white">0</span></span>
+                        <span class="text-slate-700">|</span>
+                        <span class="text-amber-300">YB: <span id="today-badge-count-YB" class="text-white">0</span></span>
+                        <span class="text-slate-700">|</span>
+                        <span class="text-purple-300">VB: <span id="today-badge-count-VB" class="text-white">0</span></span>
+                    </div>
+                </div>
+
                 <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs sm:text-sm text-slate-400">
                     <span>Auto-saved locally on device</span>
                     <div class="flex items-center gap-3">
@@ -703,6 +719,24 @@
 
             <!-- Modal Body (Scrollable Log Table) -->
             <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+                <!-- Today's Close-of-Duty Total Summary Banner -->
+                <div class="mb-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="calendar-check" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Today's Overall Total (Unique Workers)</div>
+                            <div class="text-base sm:text-lg font-black text-white leading-tight">
+                                <span id="log-today-total">0</span> unique workers today
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300">BB: <span id="log-today-BB" class="text-white">0</span></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300">YB: <span id="log-today-YB" class="text-white">0</span></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-300">VB: <span id="log-today-VB" class="text-white">0</span></span>
+                    </div>
+                </div>
+
                 <div id="log-empty-state" class="py-12 text-center text-slate-500 hidden">
                     <i data-lucide="file-clock" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
                     <p class="font-semibold text-slate-400">No activity recorded yet</p>
@@ -1949,6 +1983,25 @@
             return counts;
         }
 
+        function getTodayEntryStats() {
+            const todayStr = new Date().toDateString();
+            const counts = { total: 0, BB: 0, YB: 0, VB: 0 };
+            const seenWorkers = new Set();
+
+            activityLogs.forEach(log => {
+                if (log.action === 'IN' && new Date(log.timestamp).toDateString() === todayStr) {
+                    const key = (log.name || '').trim().toLowerCase();
+                    if (!key || seenWorkers.has(key)) return;
+                    seenWorkers.add(key);
+
+                    counts.total++;
+                    const code = normalizeBadgeType(log.badgeType);
+                    counts[code] = (counts[code] || 0) + 1;
+                }
+            });
+            return counts;
+        }
+
         function setActiveBadgeFilter(filter) {
             activeBadgeFilter = filter === 'ALL' ? 'ALL' : normalizeBadgeType(filter);
             syncActiveBadgeFilterStyles();
@@ -2033,17 +2086,24 @@
             ['BB', 'YB', 'VB'].forEach(code => {
                 const heroCountEl = document.getElementById(`badge-count-${code}`);
                 const filterCountEl = document.getElementById(`active-filter-count-${code}`);
-                if (heroCountEl) heroCountEl.textContent = badgeCounts[code];
-                if (filterCountEl) filterCountEl.textContent = badgeCounts[code];
+                if (heroCountEl) heroCountEl.textContent = badgeCounts[code] || 0;
+                if (filterCountEl) filterCountEl.textContent = badgeCounts[code] || 0;
             });
+
             syncActiveBadgeFilterStyles();
 
-            const todayStr = new Date().toDateString();
-            const entriesToday = activityLogs.filter(
-                log => log.action === 'IN' && new Date(log.timestamp).toDateString() === todayStr
-            ).length;
+            const todayStats = getTodayEntryStats();
+            const todayTotalEl = document.getElementById('today-total-entries-count');
+            const todayBBEl = document.getElementById('today-badge-count-BB');
+            const todayYBEl = document.getElementById('today-badge-count-YB');
+            const todayVBEl = document.getElementById('today-badge-count-VB');
+            if (todayTotalEl) todayTotalEl.textContent = todayStats.total;
+            if (todayBBEl) todayBBEl.textContent = todayStats.BB;
+            if (todayYBEl) todayYBEl.textContent = todayStats.YB;
+            if (todayVBEl) todayVBEl.textContent = todayStats.VB;
+
             if (todaySummaryEl) {
-                todaySummaryEl.textContent = `${entriesToday} ${entriesToday === 1 ? 'entry' : 'entries'} today`;
+                todaySummaryEl.textContent = `${todayStats.total} unique today`;
             }
 
             const radiosOutCount = activeWorkers.filter(w => Boolean(w.hasRadio)).length;
@@ -2266,6 +2326,16 @@
                 totalCountEl.textContent = `${activityLogs.length} total ${activityLogs.length === 1 ? 'event' : 'events'}`;
             }
 
+            const todayStats = getTodayEntryStats();
+            const logTodayTotalEl = document.getElementById('log-today-total');
+            const logTodayBBEl = document.getElementById('log-today-BB');
+            const logTodayYBEl = document.getElementById('log-today-YB');
+            const logTodayVBEl = document.getElementById('log-today-VB');
+            if (logTodayTotalEl) logTodayTotalEl.textContent = todayStats.total;
+            if (logTodayBBEl) logTodayBBEl.textContent = todayStats.BB;
+            if (logTodayYBEl) logTodayYBEl.textContent = todayStats.YB;
+            if (logTodayVBEl) logTodayVBEl.textContent = todayStats.VB;
+
             if (activityLogs.length === 0) {
                 emptyState.classList.remove('hidden');
                 tableWrapper.classList.add('hidden');
@@ -2417,10 +2487,7 @@
             const dateStr = now.toLocaleDateString([], { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-            const todayStr = now.toDateString();
-            const entriesToday = activityLogs.filter(
-                log => log.action === 'IN' && new Date(log.timestamp).toDateString() === todayStr
-            ).length;
+            const todayStats = getTodayEntryStats();
             const radiosOutCount = activeWorkers.filter(w => Boolean(w.hasRadio)).length;
             const badgeCounts = getBadgeCounts(activeWorkers);
 
@@ -2433,9 +2500,9 @@
                 `Site Location: ${currentSite}`,
                 `Work Location: ${currentWork}`,
                 `Live Occupancy: *${activeWorkers.length}* ${activeWorkers.length === 1 ? 'worker' : 'workers'} inside`,
-                `Badge Breakdown: *BB: ${badgeCounts.BB}* | *YB: ${badgeCounts.YB}* | *VB: ${badgeCounts.VB}*`,
+                `Badge Breakdown (On-Site): *BB: ${badgeCounts.BB}* | *YB: ${badgeCounts.YB}* | *VB: ${badgeCounts.VB}*`,
+                `Today's Total (Unique Workers): *${todayStats.total}* (*BB: ${todayStats.BB}* | *YB: ${todayStats.YB}* | *VB: ${todayStats.VB}*)`,
                 `Radios Assigned On-Site: *${radiosOutCount}*`,
-                `Total Entries Today: *${entriesToday}*`,
                 ``
             ];
 

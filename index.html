@@ -348,6 +348,18 @@
                 </div>
             </div>
 
+            <!-- Recently Checked Out Quick Re-Check-In Strip -->
+            <div id="checked-out-reentry-bar" class="mt-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Checked Out Earlier — Tap to Re-Check In</span>
+                    </div>
+                    <span id="checked-out-reentry-count" class="text-[11px] font-bold text-slate-400">0 off-site</span>
+                </div>
+                <div id="checked-out-reentry-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
             <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Active roster badge filter">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Badge Filter:</span>
                 <button type="button" id="active-badge-filter-ALL" onclick="setActiveBadgeFilter('ALL')" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-100 text-slate-950 border-white">
@@ -371,7 +383,7 @@
                     <i data-lucide="door-open" class="w-8 h-8"></i>
                 </div>
                 <h3 class="text-lg font-bold text-slate-300">Site is Currently Empty</h3>
-                <p class="text-slate-500 text-sm max-w-sm mt-1">No workers are checked in right now. Use the check-in box above to record an arrival.</p>
+                <p class="text-slate-500 text-sm max-w-sm mt-1">No workers are checked in right now. Use the check-in box above or tap a checked-out worker to re-enter.</p>
             </div>
         </section>
     </main>
@@ -906,13 +918,9 @@
                         entry.firstInISO = log.timestamp;
                     }
                 }
-                if (ts > entry.lastTsMs) {
-                    entry.lastTsMs = ts;
-                }
+                if (ts > entry.lastTsMs) entry.lastTsMs = ts;
                 if (log.action === 'OUT') {
-                    if (!entry.lastOutISO || ts > new Date(entry.lastOutISO).getTime()) {
-                        entry.lastOutISO = log.timestamp;
-                    }
+                    if (!entry.lastOutISO || ts > new Date(entry.lastOutISO).getTime()) entry.lastOutISO = log.timestamp;
                 }
             });
 
@@ -933,6 +941,77 @@
             });
 
             return results.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function getCheckedOutProfiles() {
+            const activeLower = new Set(activeWorkers.map(w => w.name.toLowerCase()));
+            const seen = new Set();
+            const results = [];
+
+            activityLogs.forEach(log => {
+                if (log.action !== 'OUT') return;
+                const key = String(log.name || '').trim().toLowerCase();
+                if (!key || activeLower.has(key) || seen.has(key)) return;
+                seen.add(key);
+                results.push({
+                    name: log.name,
+                    workerIdNo: log.workerIdNo || '',
+                    vendorName: log.vendorName && log.vendorName !== 'Direct / Unspecified' ? log.vendorName : '',
+                    badgeType: normalizeBadgeType(log.badgeType),
+                    lastOutISO: log.timestamp
+                });
+            });
+
+            return results;
+        }
+
+        function reCheckInWorker(name) {
+            const target = String(name || '').trim().toLowerCase();
+            if (!target) return;
+
+            const expectedMatch = expectedRoster.find(e => e.name.toLowerCase() === target);
+            const lastLog = activityLogs.find(l => (l.name || '').toLowerCase() === target);
+            const knownMatch = knownNames.find(k => (typeof k === 'string' ? k : k.name || '').toLowerCase() === target);
+
+            const cleanName = expectedMatch?.name || lastLog?.name || (typeof knownMatch === 'string' ? knownMatch : knownMatch?.name) || formatWorkerName(name);
+            const vendorName = expectedMatch?.vendorName || (lastLog?.vendorName && lastLog.vendorName !== 'Direct / Unspecified' ? lastLog.vendorName : '') || (typeof knownMatch === 'object' ? knownMatch?.vendorName : '') || '';
+            const workerIdNo = expectedMatch?.workerIdNo || lastLog?.workerIdNo || (typeof knownMatch === 'object' ? knownMatch?.workerIdNo : '') || '';
+            const badgeType = normalizeBadgeType(expectedMatch?.badgeType || lastLog?.badgeType || (typeof knownMatch === 'object' ? knownMatch?.badgeType : 'BB'));
+
+            const hasRadio = Boolean(document.getElementById('radio-assigned-checkbox')?.checked);
+            const radioNum = document.getElementById('radio-number-input')?.value || '';
+
+            performCheckIn(cleanName, vendorName, badgeType, hasRadio, radioNum, workerIdNo);
+        }
+
+        function renderCheckedOutReEntryBar() {
+            const bar = document.getElementById('checked-out-reentry-bar');
+            const list = document.getElementById('checked-out-reentry-list');
+            const countEl = document.getElementById('checked-out-reentry-count');
+            if (!bar || !list) return;
+
+            const offSite = getCheckedOutProfiles().slice(0, 12);
+            if (offSite.length === 0) {
+                bar.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            if (countEl) countEl.textContent = `${offSite.length} off-site`;
+
+            list.innerHTML = offSite.map(item => {
+                const badge = getBadgeInfo(item.badgeType);
+                const encodedName = escapeHtml(item.name).replace(/'/g, '&#39;');
+                return `
+                    <button type="button" onclick="reCheckInWorker('${encodedName}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 active:scale-95">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>${escapeHtml(item.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${badge.pillClass}">${badge.code}</span>
+                        <span class="text-[11px] text-slate-400">Out ${formatTimeShort(item.lastOutISO)}</span>
+                    </button>
+                `;
+            }).join('');
         }
 
         function setActiveBadgeFilter(code) {
@@ -1309,14 +1388,15 @@
                         : '';
                     const statusDetail = activeMatch
                         ? `On-site since ${formatTimeShort(activeMatch.checkInTime)}${activeRadioTag}`
-                        : 'Checked in earlier today (currently off-site)';
+                        : 'Checked out earlier today — tap Re-Check In to return';
+                    const encodedName = escapeHtml(item.name).replace(/'/g, '&#39;');
                     return `
                         <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
                                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
-                                        Checked In
+                                        ${activeMatch ? 'Checked In' : 'Checked Out'}
                                     </span>
                                     <span class="text-base sm:text-lg font-bold text-white break-words">${escapeHtml(item.name)}</span>
                                     <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${activeBadge.pillClass}">${activeBadge.code}</span>
@@ -1324,7 +1404,7 @@
                                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                                     ${item.vendorName ? `<span>${escapeHtml(item.vendorName)}</span>` : ''}
                                     ${item.workerIdNo ? `<span class="font-mono text-slate-300">ID: ${escapeHtml(item.workerIdNo)}</span>` : ''}
-                                    <span class="text-emerald-300/90 font-medium">${statusDetail}</span>
+                                    <span class="${activeMatch ? 'text-emerald-300/90' : 'text-amber-300/90'} font-medium">${statusDetail}</span>
                                 </div>
                             </div>
                             ${activeMatch ? `
@@ -1333,10 +1413,10 @@
                                     <span>Check Out</span>
                                 </button>
                             ` : `
-                                <span class="px-4 py-2.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-extrabold text-sm rounded-xl inline-flex items-center justify-center gap-1.5 shrink-0">
-                                    <i data-lucide="check" class="w-4 h-4"></i>
-                                    <span>Checked In</span>
-                                </span>
+                                <button type="button" onclick="reCheckInWorker('${encodedName}')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95 shadow-md shadow-emerald-500/20">
+                                    <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
+                                    <span>Re-Check In</span>
+                                </button>
                             `}
                         </div>
                     `;
@@ -1386,36 +1466,52 @@
             if (!input || !dropdown) return;
 
             const query = input.value.trim().toLowerCase();
-            if (!query || expectedRoster.length === 0) {
+            if (!query) {
                 dropdown.classList.add('hidden');
                 dropdown.innerHTML = '';
                 return;
             }
 
-            const matches = expectedRoster.filter(item => {
+            const expectedMatches = expectedRoster.filter(item => {
                 if (getActiveWorkerMatch(item.name)) return false;
                 return (
                     item.name.toLowerCase().includes(query) ||
                     (item.vendorName && item.vendorName.toLowerCase().includes(query)) ||
                     (item.workerIdNo && item.workerIdNo.toLowerCase().includes(query))
                 );
-            }).slice(0, 6);
+            }).slice(0, 4);
 
-            if (matches.length === 0) {
+            const expectedNamesLower = new Set(expectedMatches.map(e => e.name.toLowerCase()));
+            const offSiteMatches = getCheckedOutProfiles().filter(item => {
+                if (expectedNamesLower.has(item.name.toLowerCase())) return false;
+                return (
+                    item.name.toLowerCase().includes(query) ||
+                    (item.vendorName && item.vendorName.toLowerCase().includes(query)) ||
+                    (item.workerIdNo && item.workerIdNo.toLowerCase().includes(query))
+                );
+            }).slice(0, 3);
+
+            const rows = [
+                ...expectedMatches.map(item => ({ ...item, source: 'Expected' })),
+                ...offSiteMatches.map(item => ({ ...item, source: `Checked Out ${formatTimeShort(item.lastOutISO)}` }))
+            ].slice(0, 6);
+
+            if (rows.length === 0) {
                 dropdown.classList.add('hidden');
                 dropdown.innerHTML = '';
                 return;
             }
 
-            dropdown.innerHTML = matches.map(item => {
+            dropdown.innerHTML = rows.map(item => {
                 const badge = getBadgeInfo(item.badgeType);
                 const vendorTag = item.vendorName ? ` • ${escapeHtml(item.vendorName)}` : '';
                 const idTag = item.workerIdNo ? ` • ID: ${escapeHtml(item.workerIdNo)}` : '';
+                const encodedName = escapeHtml(item.name).replace(/'/g, '&#39;');
                 return `
-                    <button type="button" onclick="selectExpectedSuggestion('${escapeHtml(item.id)}')" class="w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer">
+                    <button type="button" onclick="selectSuggestionByName('${encodedName}')" class="w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer">
                         <div class="min-w-0">
                             <div class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(item.name)}</div>
-                            <div class="text-xs text-slate-400 truncate">Expected${vendorTag}${idTag}</div>
+                            <div class="text-xs text-slate-400 truncate">${escapeHtml(item.source)}${vendorTag}${idTag}</div>
                         </div>
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border shrink-0 ${badge.pillClass}">${badge.code}</span>
                     </button>
@@ -1425,8 +1521,11 @@
             dropdown.classList.remove('hidden');
         }
 
-        function selectExpectedSuggestion(expId) {
-            const item = expectedRoster.find(w => w.id === expId);
+        function selectSuggestionByName(name) {
+            const lower = String(name || '').toLowerCase();
+            const expItem = expectedRoster.find(w => w.name.toLowerCase() === lower);
+            const offSiteItem = getCheckedOutProfiles().find(w => w.name.toLowerCase() === lower);
+            const item = expItem || offSiteItem;
             if (!item) return;
 
             const nameInput = document.getElementById('worker-name-input');
@@ -1569,7 +1668,6 @@
                 ...normalizedKnown.filter(item => item.name.toLowerCase() !== name.toLowerCase())
             ].slice(0, 8);
 
-            // Keep matching expected roster item marked checked in
             expectedRoster.forEach(exp => {
                 if (exp.name.toLowerCase() === name.toLowerCase()) {
                     exp.checkedInToday = true;
@@ -2012,6 +2110,7 @@
             renderOccupancyStats();
             renderQuickReEntry();
             renderExpectedArrivals();
+            renderCheckedOutReEntryBar();
             renderActiveWorkers();
             renderLogTable();
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();

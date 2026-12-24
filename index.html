@@ -174,6 +174,18 @@
                     </div>
                 </div>
 
+                <!-- Live Vendor Counts Strip inside Hero Card -->
+                <div id="hero-vendor-counts" class="mb-4 rounded-2xl bg-slate-950/70 border border-slate-800 px-3.5 py-2.5 hidden">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                            <i data-lucide="building" class="w-3.5 h-3.5"></i>
+                            <span>On-Site by Vendor</span>
+                        </span>
+                        <button type="button" id="hero-clear-vendor-btn" onclick="setActiveVendorFilter('ALL')" class="hidden text-[11px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer">Show All</button>
+                    </div>
+                    <div id="hero-vendor-pills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
                 <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs sm:text-sm text-slate-400">
                     <span>Auto-saved locally on device</span>
                     <div class="flex items-center gap-3">
@@ -376,6 +388,12 @@
                 </button>
             </div>
 
+            <!-- Vendor Filter Bar -->
+            <div id="active-vendor-filter-bar" class="mt-3 flex flex-wrap items-center gap-2 hidden" role="group" aria-label="Active roster vendor filter">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Vendors:</span>
+                <div id="active-vendor-filter-pills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
             <div id="active-workers-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
             <div id="empty-active-state" class="my-auto py-14 text-center flex flex-col items-center justify-center">
@@ -413,7 +431,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-6">
                         <label for="paste-default-vendor" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Default Vendor / Company <span class="font-normal text-slate-500">(Optional)</span></label>
-                        <input type="text" id="paste-default-vendor" list="vendor-suggestions-list" placeholder="e.g., ABC Contracting" autocomplete="off" class="w-full h-12 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-xl px-3.5 text-sm font-semibold text-white placeholder-slate-500 outline-none transition">
+                        <input type="text" id="paste-default-vendor" list="vendor-suggestions-list" placeholder="e.g., Gulf Contracting" autocomplete="off" class="w-full h-12 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-xl px-3.5 text-sm font-semibold text-white placeholder-slate-500 outline-none transition">
                     </div>
                     <div class="sm:col-span-6">
                         <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Default Badge Type</span>
@@ -439,7 +457,7 @@
                         <label for="paste-roster-textarea" class="text-sm font-bold text-slate-300">Expected Worker Names</label>
                         <span id="paste-live-count" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">0 names detected</span>
                     </div>
-                    <textarea id="paste-roster-textarea" rows="8" oninput="updatePastePreviewCount()" placeholder="Paste names here, e.g.:&#10;1. Ahmed Ali&#10;2. Mohammed Hassan, Gulf Tech, ID-402&#10;- Ravi Kumar | Apex Electric&#10;• Sarah Jenkins" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl p-4 text-sm sm:text-base font-medium text-white placeholder-slate-500 outline-none resize-y leading-relaxed transition"></textarea>
+                    <textarea id="paste-roster-textarea" rows="8" oninput="updatePastePreviewCount()" placeholder="Paste names here, e.g.:&#10;1. Ahmed Al-Mansoor, Gulf Contracting, ID-101&#10;2. Mohammed Hassan, Bahrain Mechanical, ID-103&#10;- Ravi Kumar | Apex Electric&#10;• Sarah Jenkins" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl p-4 text-sm sm:text-base font-medium text-white placeholder-slate-500 outline-none resize-y leading-relaxed transition"></textarea>
                     <p class="text-xs text-slate-400 mt-1.5">Tip: Also supports comma (<code class="text-slate-300">,</code>), tab, or pipe (<code class="text-slate-300">|</code>) separated format: <span class="text-slate-300 font-mono">Full Name, Vendor, ID No.</span></p>
                 </div>
             </div>
@@ -507,6 +525,18 @@
                         <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300">YB: <span id="log-today-YB" class="text-white">0</span></span>
                         <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-purple-300">VB: <span id="log-today-VB" class="text-white">0</span></span>
                     </div>
+                </div>
+
+                <!-- Today's Vendor Breakdown in Activity Log -->
+                <div id="log-vendor-summary-section" class="mb-4 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 hidden">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+                            <i data-lucide="building" class="w-4 h-4 text-sky-400"></i>
+                            <span>Today's Vendor Totals (Unique Workers)</span>
+                        </div>
+                        <span id="log-vendor-summary-count" class="text-[11px] font-bold text-slate-400">0 vendors</span>
+                    </div>
+                    <div id="log-vendor-summary-list" class="flex flex-wrap gap-2"></div>
                 </div>
 
                 <div id="log-daily-hours-section" class="mb-4 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 hidden">
@@ -730,6 +760,7 @@
         let selectedPasteBadgeType = 'BB';
         let selectedBadgeType = 'BB';
         let activeBadgeFilter = 'ALL';
+        let activeVendorFilter = 'ALL';
         let siteLocation = '';
         let workLocation = '';
         let savedWaPhone = '';
@@ -765,6 +796,112 @@
 
         function getBadgeInfo(code) {
             return BADGE_META[normalizeBadgeType(code)];
+        }
+
+        function normalizeVendorName(raw) {
+            const clean = formatWorkerName(raw);
+            return clean || 'Direct / Unspecified';
+        }
+
+        function getVendorCounts(list) {
+            const map = new Map();
+            (list || []).forEach(item => {
+                const vendor = normalizeVendorName(item.vendorName);
+                map.set(vendor, (map.get(vendor) || 0) + 1);
+            });
+            return Array.from(map.entries())
+                .map(([vendor, count]) => ({ vendor, count }))
+                .sort((a, b) => b.count - a.count || a.vendor.localeCompare(b.vendor));
+        }
+
+        function getTodayVendorCounts() {
+            const todayStr = new Date().toDateString();
+            const uniqueByName = new Map();
+            activityLogs.forEach(log => {
+                if (log.action !== 'IN') return;
+                if (new Date(log.timestamp).toDateString() !== todayStr) return;
+                const key = String(log.name || '').trim().toLowerCase();
+                if (!key) return;
+                if (!uniqueByName.has(key)) {
+                    uniqueByName.set(key, normalizeVendorName(log.vendorName));
+                }
+            });
+            const map = new Map();
+            uniqueByName.forEach(vendor => {
+                map.set(vendor, (map.get(vendor) || 0) + 1);
+            });
+            return Array.from(map.entries())
+                .map(([vendor, count]) => ({ vendor, count }))
+                .sort((a, b) => b.count - a.count || a.vendor.localeCompare(b.vendor));
+        }
+
+        function setActiveVendorFilter(vendor) {
+            activeVendorFilter = vendor === 'ALL' ? 'ALL' : String(vendor);
+            renderVendorCountsUI();
+            renderActiveWorkers();
+        }
+
+        function toggleActiveVendorFilter(vendor) {
+            const target = String(vendor);
+            activeVendorFilter = activeVendorFilter === target ? 'ALL' : target;
+            renderVendorCountsUI();
+            renderActiveWorkers();
+        }
+
+        function renderVendorCountsUI() {
+            const counts = getVendorCounts(activeWorkers);
+            const heroWrap = document.getElementById('hero-vendor-counts');
+            const heroPills = document.getElementById('hero-vendor-pills');
+            const heroClearBtn = document.getElementById('hero-clear-vendor-btn');
+            const filterBar = document.getElementById('active-vendor-filter-bar');
+            const filterPills = document.getElementById('active-vendor-filter-pills');
+
+            if (activeVendorFilter !== 'ALL' && !counts.some(c => c.vendor === activeVendorFilter)) {
+                activeVendorFilter = 'ALL';
+            }
+
+            if (!heroWrap || !heroPills || !filterBar || !filterPills) return;
+
+            if (counts.length === 0) {
+                heroWrap.classList.add('hidden');
+                filterBar.classList.add('hidden');
+                heroPills.innerHTML = '';
+                filterPills.innerHTML = '';
+                return;
+            }
+
+            heroWrap.classList.remove('hidden');
+            filterBar.classList.remove('hidden');
+            heroClearBtn?.classList.toggle('hidden', activeVendorFilter === 'ALL');
+
+            heroPills.innerHTML = '';
+            filterPills.innerHTML = '';
+
+            counts.forEach(({ vendor, count }) => {
+                const isSelected = activeVendorFilter === vendor;
+
+                const hBtn = document.createElement('button');
+                hBtn.type = 'button';
+                hBtn.className = `px-2.5 py-1 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                    isSelected
+                        ? 'bg-sky-500 text-slate-950 border-sky-300'
+                        : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
+                }`;
+                hBtn.addEventListener('click', () => toggleActiveVendorFilter(vendor));
+                hBtn.innerHTML = `<span class="truncate max-w-[140px]">${escapeHtml(vendor)}</span><span class="px-1.5 py-0.2 rounded-md text-[11px] font-black ${isSelected ? 'bg-slate-950/20 text-slate-950' : 'bg-sky-500/15 text-sky-300'}">${count}</span>`;
+                heroPills.appendChild(hBtn);
+
+                const fBtn = document.createElement('button');
+                fBtn.type = 'button';
+                fBtn.className = `px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                    isSelected
+                        ? 'bg-sky-500 text-slate-950 border-sky-300'
+                        : 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+                }`;
+                fBtn.addEventListener('click', () => toggleActiveVendorFilter(vendor));
+                fBtn.innerHTML = `<span>${escapeHtml(vendor)}</span><span class="font-black ${isSelected ? 'text-slate-950' : 'text-sky-300'}">(${count})</span>`;
+                filterPills.appendChild(fBtn);
+            });
         }
 
         function selectBadgeType(code) {
@@ -1000,18 +1137,32 @@
             bar.classList.remove('hidden');
             if (countEl) countEl.textContent = `${offSite.length} off-site`;
 
-            list.innerHTML = offSite.map(item => {
+            list.innerHTML = '';
+            offSite.forEach(item => {
                 const badge = getBadgeInfo(item.badgeType);
-                const encodedName = escapeHtml(item.name).replace(/'/g, '&#39;');
-                return `
-                    <button type="button" onclick="reCheckInWorker('${encodedName}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 active:scale-95">
-                        <i data-lucide="user-plus" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>${escapeHtml(item.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${badge.pillClass}">${badge.code}</span>
-                        <span class="text-[11px] text-slate-400">Out ${formatTimeShort(item.lastOutISO)}</span>
-                    </button>
-                `;
-            }).join('');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-2 active:scale-95';
+                btn.addEventListener('click', () => reCheckInWorker(item.name));
+
+                const icon = document.createElement('i');
+                icon.setAttribute('data-lucide', 'user-plus');
+                icon.className = 'w-3.5 h-3.5 text-emerald-400';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = item.name;
+
+                const badgeSpan = document.createElement('span');
+                badgeSpan.className = `px-1.5 py-0.5 rounded text-[10px] font-black border ${badge.pillClass}`;
+                badgeSpan.textContent = badge.code;
+
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'text-[11px] text-slate-400';
+                timeSpan.textContent = `Out ${formatTimeShort(item.lastOutISO)}`;
+
+                btn.append(icon, nameSpan, badgeSpan, timeSpan);
+                list.appendChild(btn);
+            });
         }
 
         function setActiveBadgeFilter(code) {
@@ -1374,7 +1525,8 @@
                 return;
             }
 
-            listEl.innerHTML = filtered.map(item => {
+            listEl.innerHTML = '';
+            filtered.forEach(item => {
                 const activeMatch = getActiveWorkerMatch(item.name);
                 const isChecked = isExpectedWorkerCheckedIn(item);
                 const badgeCode = normalizeBadgeType(item.badgeType);
@@ -1384,78 +1536,157 @@
                 if (isChecked) {
                     const activeBadge = activeMatch ? getBadgeInfo(activeMatch.badgeType) : getBadgeInfo(badgeCode);
                     const activeRadioTag = activeMatch && activeMatch.hasRadio
-                        ? (activeMatch.radioNumber ? ` • Radio #${escapeHtml(activeMatch.radioNumber)}` : ' • Radio')
+                        ? (activeMatch.radioNumber ? ` • Radio #${activeMatch.radioNumber}` : ' • Radio')
                         : '';
                     const statusDetail = activeMatch
                         ? `On-site since ${formatTimeShort(activeMatch.checkInTime)}${activeRadioTag}`
                         : 'Checked out earlier today — tap Re-Check In to return';
-                    const encodedName = escapeHtml(item.name).replace(/'/g, '&#39;');
-                    return `
-                        <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
-                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
-                                        ${activeMatch ? 'Checked In' : 'Checked Out'}
-                                    </span>
-                                    <span class="text-base sm:text-lg font-bold text-white break-words">${escapeHtml(item.name)}</span>
-                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${activeBadge.pillClass}">${activeBadge.code}</span>
-                                </div>
-                                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                                    ${item.vendorName ? `<span>${escapeHtml(item.vendorName)}</span>` : ''}
-                                    ${item.workerIdNo ? `<span class="font-mono text-slate-300">ID: ${escapeHtml(item.workerIdNo)}</span>` : ''}
-                                    <span class="${activeMatch ? 'text-emerald-300/90' : 'text-amber-300/90'} font-medium">${statusDetail}</span>
-                                </div>
-                            </div>
-                            ${activeMatch ? `
-                                <button type="button" onclick="performCheckOut('${escapeHtml(activeMatch.id)}')" class="px-4 py-2.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95">
-                                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                                    <span>Check Out</span>
-                                </button>
-                            ` : `
-                                <button type="button" onclick="reCheckInWorker('${encodedName}')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95 shadow-md shadow-emerald-500/20">
-                                    <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
-                                    <span>Re-Check In</span>
-                                </button>
-                            `}
-                        </div>
-                    `;
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in';
+
+                    const info = document.createElement('div');
+                    info.className = 'min-w-0 flex-1';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex items-center gap-2 flex-wrap';
+
+                    const statusPill = document.createElement('span');
+                    statusPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase';
+                    statusPill.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i> ${activeMatch ? 'Checked In' : 'Checked Out'}`;
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'text-base sm:text-lg font-bold text-white break-words';
+                    nameEl.textContent = item.name;
+
+                    const badgeEl = document.createElement('span');
+                    badgeEl.className = `px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${activeBadge.pillClass}`;
+                    badgeEl.textContent = activeBadge.code;
+
+                    topRow.append(statusPill, nameEl, badgeEl);
+
+                    const metaRow = document.createElement('div');
+                    metaRow.className = 'mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400';
+                    if (item.vendorName) {
+                        const vSpan = document.createElement('span');
+                        vSpan.textContent = item.vendorName;
+                        metaRow.appendChild(vSpan);
+                    }
+                    if (item.workerIdNo) {
+                        const idSpan = document.createElement('span');
+                        idSpan.className = 'font-mono text-slate-300';
+                        idSpan.textContent = `ID: ${item.workerIdNo}`;
+                        metaRow.appendChild(idSpan);
+                    }
+                    const sSpan = document.createElement('span');
+                    sSpan.className = `${activeMatch ? 'text-emerald-300/90' : 'text-amber-300/90'} font-medium`;
+                    sSpan.textContent = statusDetail;
+                    metaRow.appendChild(sSpan);
+
+                    info.append(topRow, metaRow);
+
+                    const actionBtn = document.createElement('button');
+                    actionBtn.type = 'button';
+                    if (activeMatch) {
+                        actionBtn.className = 'px-4 py-2.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95';
+                        actionBtn.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span>Check Out</span>`;
+                        actionBtn.addEventListener('click', () => performCheckOut(activeMatch.id));
+                    } else {
+                        actionBtn.className = 'px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95 shadow-md shadow-emerald-500/20';
+                        actionBtn.innerHTML = `<i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i><span>Re-Check In</span>`;
+                        actionBtn.addEventListener('click', () => reCheckInWorker(item.name));
+                    }
+
+                    card.append(info, actionBtn);
+                    listEl.appendChild(card);
+                    return;
                 }
 
-                const badgeBtns = ['BB', 'YB', 'VB'].map(code => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 transition fade-in';
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'text-base sm:text-lg font-bold text-white break-words leading-snug';
+                nameEl.textContent = item.name;
+                info.appendChild(nameEl);
+
+                if (item.vendorName || item.workerIdNo) {
+                    const metaRow = document.createElement('div');
+                    metaRow.className = 'mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400';
+                    if (item.vendorName) {
+                        const vSpan = document.createElement('span');
+                        vSpan.className = 'inline-flex items-center gap-1 text-slate-300 font-semibold';
+                        vSpan.innerHTML = `<i data-lucide="building" class="w-3.5 h-3.5 text-sky-400"></i>`;
+                        const vText = document.createElement('span');
+                        vText.textContent = item.vendorName;
+                        vSpan.appendChild(vText);
+                        metaRow.appendChild(vSpan);
+                    }
+                    if (item.workerIdNo) {
+                        const idSpan = document.createElement('span');
+                        idSpan.className = 'inline-flex items-center gap-1 font-mono text-slate-300';
+                        idSpan.innerHTML = `<i data-lucide="id-card" class="w-3.5 h-3.5 text-slate-400"></i>`;
+                        const idText = document.createElement('span');
+                        idText.textContent = `ID: ${item.workerIdNo}`;
+                        idSpan.appendChild(idText);
+                        metaRow.appendChild(idSpan);
+                    }
+                    info.appendChild(metaRow);
+                }
+
+                const controls = document.createElement('div');
+                controls.className = 'flex flex-wrap items-center gap-2 shrink-0';
+
+                const badgeGroup = document.createElement('div');
+                badgeGroup.className = 'flex items-center gap-1';
+                badgeGroup.setAttribute('role', 'group');
+                badgeGroup.setAttribute('aria-label', 'Badge Type');
+                ['BB', 'YB', 'VB'].forEach(code => {
                     const isSelected = code === badgeCode;
                     const meta = BADGE_META[code];
-                    return `<button type="button" onclick="setExpectedWorkerBadge('${escapeHtml(item.id)}', '${code}')" title="${meta.label}" class="h-10 px-3 rounded-xl border-2 text-xs font-black transition cursor-pointer ${isSelected ? meta.activeBtnClass : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-slate-600'}">${code}</button>`;
-                }).join('');
+                    const bBtn = document.createElement('button');
+                    bBtn.type = 'button';
+                    bBtn.title = meta.label;
+                    bBtn.className = `h-10 px-3 rounded-xl border-2 text-xs font-black transition cursor-pointer ${isSelected ? meta.activeBtnClass : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-slate-600'}`;
+                    bBtn.textContent = code;
+                    bBtn.addEventListener('click', () => setExpectedWorkerBadge(item.id, code));
+                    badgeGroup.appendChild(bBtn);
+                });
 
-                return `
-                    <div class="bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 transition fade-in">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-base sm:text-lg font-bold text-white break-words leading-snug">${escapeHtml(item.name)}</div>
-                            ${(item.vendorName || item.workerIdNo) ? `
-                                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
-                                    ${item.vendorName ? `<span class="inline-flex items-center gap-1 text-slate-300 font-semibold"><i data-lucide="building" class="w-3.5 h-3.5 text-sky-400"></i>${escapeHtml(item.vendorName)}</span>` : ''}
-                                    ${item.workerIdNo ? `<span class="inline-flex items-center gap-1 font-mono text-slate-300"><i data-lucide="id-card" class="w-3.5 h-3.5 text-slate-400"></i>ID: ${escapeHtml(item.workerIdNo)}</span>` : ''}
-                                </div>
-                            ` : ''}
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <div class="flex items-center gap-1" role="group" aria-label="Badge Type">${badgeBtns}</div>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="toggleExpectedWorkerRadio('${escapeHtml(item.id)}')" class="h-10 px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer ${hasRadio ? 'bg-violet-500/20 border-violet-500/60 text-violet-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-violet-500/40 hover:text-violet-300'}">
-                                    <i data-lucide="radio" class="w-4 h-4"></i>
-                                    <span>${hasRadio ? 'Radio' : 'No Radio'}</span>
-                                </button>
-                                ${hasRadio ? `<input type="text" id="exp-radio-input-${escapeHtml(item.id)}" value="${escapeHtml(radioNum)}" oninput="updateExpectedWorkerRadioNum('${escapeHtml(item.id)}', this.value)" placeholder="R-04" autocomplete="off" class="h-10 w-24 bg-slate-900 border-2 border-violet-500/60 focus:border-violet-400 rounded-xl px-2.5 text-xs font-bold text-violet-200 placeholder-slate-500 outline-none">` : ''}
-                            </div>
-                            <button type="button" onclick="checkInFromExpected('${escapeHtml(item.id)}')" class="h-10 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer">
-                                <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
-                                <span>Check In</span>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+                const radioGroup = document.createElement('div');
+                radioGroup.className = 'flex items-center gap-1.5';
+                const radioBtn = document.createElement('button');
+                radioBtn.type = 'button';
+                radioBtn.className = `h-10 px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer ${hasRadio ? 'bg-violet-500/20 border-violet-500/60 text-violet-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-violet-500/40 hover:text-violet-300'}`;
+                radioBtn.innerHTML = `<i data-lucide="radio" class="w-4 h-4"></i><span>${hasRadio ? 'Radio' : 'No Radio'}</span>`;
+                radioBtn.addEventListener('click', () => toggleExpectedWorkerRadio(item.id));
+                radioGroup.appendChild(radioBtn);
+
+                if (hasRadio) {
+                    const radioInput = document.createElement('input');
+                    radioInput.type = 'text';
+                    radioInput.id = `exp-radio-input-${item.id}`;
+                    radioInput.value = radioNum;
+                    radioInput.placeholder = 'R-04';
+                    radioInput.autocomplete = 'off';
+                    radioInput.className = 'h-10 w-24 bg-slate-900 border-2 border-violet-500/60 focus:border-violet-400 rounded-xl px-2.5 text-xs font-bold text-violet-200 placeholder-slate-500 outline-none';
+                    radioInput.addEventListener('input', (e) => updateExpectedWorkerRadioNum(item.id, e.target.value));
+                    radioGroup.appendChild(radioInput);
+                }
+
+                const checkInBtn = document.createElement('button');
+                checkInBtn.type = 'button';
+                checkInBtn.className = 'h-10 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer';
+                checkInBtn.innerHTML = `<i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i><span>Check In</span>`;
+                checkInBtn.addEventListener('click', () => checkInFromExpected(item.id));
+
+                controls.append(badgeGroup, radioGroup, checkInBtn);
+                card.append(info, controls);
+                listEl.appendChild(card);
+            });
 
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
@@ -1502,21 +1733,36 @@
                 return;
             }
 
-            dropdown.innerHTML = rows.map(item => {
+            dropdown.innerHTML = '';
+            rows.forEach(item => {
                 const badge = getBadgeInfo(item.badgeType);
-                const vendorTag = item.vendorName ? ` • ${escapeHtml(item.vendorName)}` : '';
-                const idTag = item.workerIdNo ? ` • ID: ${escapeHtml(item.workerIdNo)}` : '';
-                const encodedName = escapeHtml(item.name).replace(/'/g, '&#39;');
-                return `
-                    <button type="button" onclick="selectSuggestionByName('${encodedName}')" class="w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer">
-                        <div class="min-w-0">
-                            <div class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(item.name)}</div>
-                            <div class="text-xs text-slate-400 truncate">${escapeHtml(item.source)}${vendorTag}${idTag}</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border shrink-0 ${badge.pillClass}">${badge.code}</span>
-                    </button>
-                `;
-            }).join('');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer';
+                btn.addEventListener('click', () => selectSuggestionByName(item.name));
+
+                const left = document.createElement('div');
+                left.className = 'min-w-0';
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'font-bold text-white text-sm sm:text-base truncate';
+                nameDiv.textContent = item.name;
+
+                const metaDiv = document.createElement('div');
+                metaDiv.className = 'text-xs text-slate-400 truncate';
+                const vendorTag = item.vendorName ? ` • ${item.vendorName}` : '';
+                const idTag = item.workerIdNo ? ` • ID: ${item.workerIdNo}` : '';
+                metaDiv.textContent = `${item.source}${vendorTag}${idTag}`;
+
+                left.append(nameDiv, metaDiv);
+
+                const badgeSpan = document.createElement('span');
+                badgeSpan.className = `px-2 py-0.5 rounded-md text-[11px] font-extrabold border shrink-0 ${badge.pillClass}`;
+                badgeSpan.textContent = badge.code;
+
+                btn.append(left, badgeSpan);
+                dropdown.appendChild(btn);
+            });
 
             dropdown.classList.remove('hidden');
         }
@@ -1609,7 +1855,7 @@
             const currentSite = siteLocation.trim() || 'Unspecified Site';
             const currentWork = workLocation.trim() || 'Unspecified Work Area';
             const cleanIdNo = String(workerIdNo || '').trim();
-            const cleanVendor = String(vendorName || '').trim() || 'Direct / Unspecified';
+            const cleanVendor = normalizeVendorName(vendorName);
             const cleanBadge = normalizeBadgeType(badgeType);
             const radioFlag = Boolean(hasRadio);
             const cleanRadioNum = radioFlag ? String(radioNumber || '').trim() : '';
@@ -1863,6 +2109,7 @@
             }
 
             renderActiveBadgeFilters();
+            renderVendorCountsUI();
         }
 
         function renderQuickReEntry() {
@@ -1938,6 +2185,7 @@
             const filtered = activeWorkers.filter(w => {
                 const badgeInfo = getBadgeInfo(w.badgeType);
                 if (activeBadgeFilter !== 'ALL' && badgeInfo.code !== activeBadgeFilter) return false;
+                if (activeVendorFilter !== 'ALL' && normalizeVendorName(w.vendorName) !== activeVendorFilter) return false;
                 return (
                     w.name.toLowerCase().includes(query) ||
                     (w.workerIdNo && w.workerIdNo.toLowerCase().includes(query)) ||
@@ -1962,8 +2210,11 @@
             emptyState.classList.add('hidden');
 
             if (filtered.length === 0) {
-                const filterLabel = activeBadgeFilter !== 'ALL' ? ` ${activeBadgeFilter}` : '';
-                grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl">No active${filterLabel} workers match "<span class="text-white font-semibold">${escapeHtml(searchInput?.value || '')}</span>".</div>`;
+                const filterParts = [];
+                if (activeBadgeFilter !== 'ALL') filterParts.push(activeBadgeFilter);
+                if (activeVendorFilter !== 'ALL') filterParts.push(activeVendorFilter);
+                const filterLabel = filterParts.length > 0 ? ` (${filterParts.join(' • ')})` : '';
+                grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl">No active workers${escapeHtml(filterLabel)} match "<span class="text-white font-semibold">${escapeHtml(searchInput?.value || '')}</span>".</div>`;
                 return;
             }
 
@@ -2022,6 +2273,26 @@
                 const el = document.getElementById(`log-today-${code}`);
                 if (el) el.textContent = todayStats[code] || 0;
             });
+
+            const vendorSection = document.getElementById('log-vendor-summary-section');
+            const vendorList = document.getElementById('log-vendor-summary-list');
+            const vendorCountEl = document.getElementById('log-vendor-summary-count');
+            const todayVendors = getTodayVendorCounts();
+            if (vendorSection && vendorList && vendorCountEl) {
+                if (todayVendors.length > 0) {
+                    vendorSection.classList.remove('hidden');
+                    vendorCountEl.textContent = `${todayVendors.length} ${todayVendors.length === 1 ? 'vendor' : 'vendors'}`;
+                    vendorList.innerHTML = todayVendors.map(v => `
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-200 flex items-center gap-2">
+                            <span>${escapeHtml(v.vendor)}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-black">${v.count}</span>
+                        </span>
+                    `).join('');
+                } else {
+                    vendorSection.classList.add('hidden');
+                    vendorList.innerHTML = '';
+                }
+            }
 
             const hoursSection = document.getElementById('log-daily-hours-section');
             const hoursList = document.getElementById('log-daily-hours-list');
@@ -2174,6 +2445,8 @@
             const todayStats = getTodayEntryStats();
             const radiosOutCount = activeWorkers.filter(w => Boolean(w.hasRadio)).length;
             const badgeCounts = getBadgeCounts(activeWorkers);
+            const vendorCounts = getVendorCounts(activeWorkers);
+            const todayVendors = getTodayVendorCounts();
 
             const lines = [
                 `*SitePass Attendance Report*`,
@@ -2186,6 +2459,18 @@
                 `Radios Assigned On-Site: *${radiosOutCount}*`,
                 ``
             ];
+
+            if (vendorCounts.length > 0) {
+                lines.push(`*On-Site by Vendor:*`);
+                vendorCounts.forEach(v => lines.push(`• ${v.vendor}: *${v.count}*`));
+                lines.push(``);
+            }
+
+            if (todayVendors.length > 0) {
+                lines.push(`*Today's Total by Vendor (Unique):*`);
+                todayVendors.forEach(v => lines.push(`• ${v.vendor}: *${v.count}*`));
+                lines.push(``);
+            }
 
             if (activeWorkers.length > 0) {
                 lines.push(`*Currently On-Site (${activeWorkers.length}):*`);

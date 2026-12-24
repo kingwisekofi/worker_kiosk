@@ -24,13 +24,11 @@
         }
     </script>
     <style>
-        /* Custom subtle scrollbar & touch optimizations */
         body {
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
-        /* Smooth transitions for cards and modals */
         .fade-in {
             animation: fadeIn 0.2s ease-out forwards;
         }
@@ -56,45 +54,38 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                <!-- Live Clock Badge -->
                 <div class="hidden md:flex items-center gap-2 bg-slate-800/80 border border-slate-700/80 px-4 py-2.5 rounded-xl text-slate-200 font-mono text-base font-semibold">
                     <i data-lucide="clock" class="w-4 h-4 text-emerald-400"></i>
                     <span id="live-clock">00:00:00</span>
                 </div>
 
-                <!-- Expected List / Paste Roster Button -->
                 <button onclick="openExpectedModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold px-4 py-3 rounded-xl transition cursor-pointer" title="Paste or Manage Expected Roster">
                     <i data-lucide="list-checks" class="w-5 h-5 text-emerald-400"></i>
                     <span>Expected List</span>
                     <span id="expected-header-badge" class="bg-emerald-500/20 text-emerald-300 text-xs font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">0/0</span>
                 </button>
 
-                <!-- Site & Work Location Settings Button -->
                 <button onclick="openLocationModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold px-4 py-3 rounded-xl transition cursor-pointer" title="Configure Site & Work Location">
                     <i data-lucide="map-pin" class="w-5 h-5 text-amber-400"></i>
                     <span>Locations</span>
                 </button>
 
-                <!-- Activity Log Button -->
                 <button onclick="openLogModal()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold px-4 py-3 rounded-xl transition cursor-pointer">
                     <i data-lucide="history" class="w-5 h-5 text-sky-400"></i>
                     <span>Activity Log</span>
                     <span id="log-badge" class="bg-sky-500/20 text-sky-300 text-xs font-bold px-2 py-0.5 rounded-full border border-sky-500/30">0</span>
                 </button>
 
-                <!-- Export CSV Button -->
                 <button onclick="exportCSV()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold px-4 py-3 rounded-xl transition cursor-pointer" title="Download CSV Report">
                     <i data-lucide="download" class="w-5 h-5 text-emerald-400"></i>
                     <span class="hidden sm:inline">Export CSV</span>
                 </button>
 
-                <!-- Send to WhatsApp Button -->
                 <button onclick="initiateWhatsAppShare()" class="flex items-center gap-2 bg-[#25D366]/15 hover:bg-[#25D366]/25 active:scale-95 border border-[#25D366]/40 text-[#4ADE80] hover:text-white font-bold px-4 py-3 rounded-xl transition cursor-pointer" title="Send Exported File & Report to WhatsApp">
                     <i data-lucide="message-circle" class="w-5 h-5 text-[#25D366]"></i>
                     <span class="hidden sm:inline">WhatsApp</span>
                 </button>
 
-                <!-- Reset / Clear Button -->
                 <button onclick="openResetModal()" class="flex items-center justify-center bg-slate-800 hover:bg-rose-950/70 hover:border-rose-700/60 active:scale-95 border border-slate-700 text-slate-300 hover:text-rose-400 p-3 rounded-xl transition cursor-pointer" title="Reset / Clear All Records">
                     <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
                 </button>
@@ -126,10 +117,8 @@
     <!-- Main Kiosk Workspace -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
 
-        <!-- Hero Section: Live Occupancy Counter + Quick Check-In Form -->
+        <!-- Hero Section -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            
-            <!-- Prominent Live Occupancy Counter Card -->
             <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-900/90 border-2 border-emerald-500/40 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl shadow-emerald-950/20 relative overflow-hidden">
                 <div class="flex items-center justify-between">
                     <span class="inline-flex items-center gap-2 text-emerald-400 font-bold uppercase tracking-wider text-xs sm:text-sm bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
@@ -144,15 +133,8 @@
                     <span id="occupancy-label" class="text-xl sm:text-2xl font-semibold text-slate-400">workers inside</span>
                 </div>
 
-                <!-- Live Badge Breakdown Pills (BB / YB / VB) — Click to Filter Active Roster -->
                 <div class="mb-4 grid grid-cols-3 gap-2.5" id="hero-badge-breakdown" role="group" aria-label="Filter active workers by badge type">
-                    <button
-                        type="button"
-                        id="hero-badge-filter-BB"
-                        onclick="toggleActiveBadgeFilter('BB')"
-                        title="Filter Currently On-Site to Blue Badge (BB)"
-                        class="flex flex-col items-center justify-center rounded-2xl border-2 border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95"
-                    >
+                    <button type="button" id="hero-badge-filter-BB" onclick="toggleActiveBadgeFilter('BB')" class="flex flex-col items-center justify-center rounded-2xl border-2 border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs font-black text-sky-300 tracking-wide">BB</span>
                             <span id="badge-count-BB" class="text-xl sm:text-2xl font-black text-white leading-none">0</span>
@@ -160,13 +142,7 @@
                         <span class="text-[10px] font-semibold text-sky-200/80 mt-0.5">Blue Badge</span>
                     </button>
 
-                    <button
-                        type="button"
-                        id="hero-badge-filter-YB"
-                        onclick="toggleActiveBadgeFilter('YB')"
-                        title="Filter Currently On-Site to Yellow Badge (YB)"
-                        class="flex flex-col items-center justify-center rounded-2xl border-2 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95"
-                    >
+                    <button type="button" id="hero-badge-filter-YB" onclick="toggleActiveBadgeFilter('YB')" class="flex flex-col items-center justify-center rounded-2xl border-2 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs font-black text-amber-300 tracking-wide">YB</span>
                             <span id="badge-count-YB" class="text-xl sm:text-2xl font-black text-white leading-none">0</span>
@@ -174,13 +150,7 @@
                         <span class="text-[10px] font-semibold text-amber-200/80 mt-0.5">Yellow Badge</span>
                     </button>
 
-                    <button
-                        type="button"
-                        id="hero-badge-filter-VB"
-                        onclick="toggleActiveBadgeFilter('VB')"
-                        title="Filter Currently On-Site to Visitor Badge (VB)"
-                        class="flex flex-col items-center justify-center rounded-2xl border-2 border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95"
-                    >
+                    <button type="button" id="hero-badge-filter-VB" onclick="toggleActiveBadgeFilter('VB')" class="flex flex-col items-center justify-center rounded-2xl border-2 border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs font-black text-purple-300 tracking-wide">VB</span>
                             <span id="badge-count-VB" class="text-xl sm:text-2xl font-black text-white leading-none">0</span>
@@ -189,7 +159,6 @@
                     </button>
                 </div>
 
-                <!-- Today's Overall Total Breakdown (Close-of-Duty Summary) -->
                 <div class="mb-4 rounded-2xl bg-slate-950/70 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-1.5 font-bold text-slate-300">
                         <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -213,12 +182,12 @@
                             <span>0 radios out</span>
                         </span>
                         <span class="text-slate-700">•</span>
-                        <span id="today-entries-summary" class="font-semibold text-slate-300">0 entries today</span>
+                        <span id="today-entries-summary" class="font-semibold text-slate-300">0 unique today</span>
                     </div>
                 </div>
             </div>
 
-            <!-- High-Contrast Quick Check-In Card -->
+            <!-- Quick Check-In Card -->
             <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
@@ -231,131 +200,62 @@
                 <form id="checkin-form" onsubmit="handleCheckIn(event)" class="mt-6 flex flex-col gap-3.5">
                     <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
                         <div class="relative flex-1" id="name-input-wrapper">
-                            <input 
-                                type="text" 
-                                id="worker-name-input" 
-                                placeholder="Enter worker full name..." 
-                                autocomplete="off"
-                                autocapitalize="words"
-                                spellcheck="false"
-                                class="w-full h-16 sm:h-18 bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl px-5 text-xl sm:text-2xl font-semibold text-white placeholder-slate-500 outline-none transition"
-                            >
-                            <button 
-                                type="button" 
-                                id="clear-input-btn"
-                                onclick="clearNameInput()"
-                                class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-2 rounded-xl bg-slate-800"
-                                aria-label="Clear input"
-                            >
+                            <input type="text" id="worker-name-input" placeholder="Enter worker full name..." autocomplete="off" autocapitalize="words" spellcheck="false" class="w-full h-16 sm:h-18 bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl px-5 text-xl sm:text-2xl font-semibold text-white placeholder-slate-500 outline-none transition">
+                            <button type="button" id="clear-input-btn" onclick="clearNameInput()" class="hidden absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-2 rounded-xl bg-slate-800" aria-label="Clear input">
                                 <i data-lucide="x" class="w-5 h-5"></i>
                             </button>
-
-                            <!-- Live Dropdown Suggestions from Expected Roster -->
-                            <div 
-                                id="expected-suggestions-dropdown" 
-                                class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900 border-2 border-emerald-500/40 rounded-2xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-800"
-                            ></div>
+                            <div id="expected-suggestions-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-slate-900 border-2 border-emerald-500/40 rounded-2xl shadow-2xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-800"></div>
                         </div>
-                        <button 
-                            type="submit" 
-                            class="h-16 sm:h-18 px-8 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xl rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition cursor-pointer shrink-0"
-                        >
+                        <button type="submit" class="h-16 sm:h-18 px-8 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-xl rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition cursor-pointer shrink-0">
                             <i data-lucide="user-plus" class="w-6 h-6 stroke-[2.5]"></i>
                             <span>Check In</span>
                         </button>
                     </div>
 
-                    <!-- Vendor Name, Optional ID No., & Badge Type (BB, YB, VB) Row -->
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                         <div class="sm:col-span-4 relative">
                             <i data-lucide="building" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input 
-                                type="text" 
-                                id="vendor-name-input" 
-                                list="vendor-suggestions-list"
-                                placeholder="Vendor / Company..." 
-                                autocomplete="off"
-                                autocapitalize="words"
-                                class="w-full h-13 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-2xl pl-11 pr-4 py-3 text-sm sm:text-base font-semibold text-white placeholder-slate-500 outline-none transition"
-                            >
+                            <input type="text" id="vendor-name-input" list="vendor-suggestions-list" placeholder="Vendor / Company..." autocomplete="off" autocapitalize="words" class="w-full h-13 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-2xl pl-11 pr-4 py-3 text-sm sm:text-base font-semibold text-white placeholder-slate-500 outline-none transition">
                             <datalist id="vendor-suggestions-list"></datalist>
                         </div>
 
                         <div class="sm:col-span-3 relative">
                             <i data-lucide="id-card" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input 
-                                type="text" 
-                                id="worker-id-input" 
-                                placeholder="ID No. (Optional)" 
-                                autocomplete="off"
-                                autocapitalize="characters"
-                                class="w-full h-13 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-2xl pl-11 pr-3 py-3 text-sm sm:text-base font-semibold text-white placeholder-slate-500 outline-none transition"
-                            >
+                            <input type="text" id="worker-id-input" placeholder="ID No. (Optional)" autocomplete="off" autocapitalize="characters" class="w-full h-13 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-2xl pl-11 pr-3 py-3 text-sm sm:text-base font-semibold text-white placeholder-slate-500 outline-none transition">
                         </div>
 
                         <div class="sm:col-span-5 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Badge Type">
-                            <button 
-                                type="button" 
-                                id="badge-btn-BB"
-                                onclick="selectBadgeType('BB')"
-                                title="Blue Badge (BB)"
-                                class="h-13 py-2 px-2 rounded-2xl border-2 border-sky-500 bg-sky-500/20 text-sky-200 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-tight transition cursor-pointer"
-                            >
+                            <button type="button" id="badge-btn-BB" onclick="selectBadgeType('BB')" class="h-13 py-2 px-2 rounded-2xl border-2 border-sky-500 bg-sky-500/20 text-sky-200 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-tight transition cursor-pointer">
                                 <span class="text-sm sm:text-base font-black text-sky-300">BB</span>
                                 <span class="text-[10px] font-semibold opacity-90">Blue Badge</span>
                             </button>
-                            <button 
-                                type="button" 
-                                id="badge-btn-YB"
-                                onclick="selectBadgeType('YB')"
-                                title="Yellow Badge (YB)"
-                                class="h-13 py-2 px-2 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-amber-500/50 hover:text-amber-200 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-tight transition cursor-pointer"
-                            >
+                            <button type="button" id="badge-btn-YB" onclick="selectBadgeType('YB')" class="h-13 py-2 px-2 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-amber-500/50 hover:text-amber-200 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-tight transition cursor-pointer">
                                 <span class="text-sm sm:text-base font-black">YB</span>
                                 <span class="text-[10px] font-semibold opacity-90">Yellow Badge</span>
                             </button>
-                            <button 
-                                type="button" 
-                                id="badge-btn-VB"
-                                onclick="selectBadgeType('VB')"
-                                title="Visitor Badge (VB)"
-                                class="h-13 py-2 px-2 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-purple-500/50 hover:text-purple-200 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-tight transition cursor-pointer"
-                            >
+                            <button type="button" id="badge-btn-VB" onclick="selectBadgeType('VB')" class="h-13 py-2 px-2 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-purple-500/50 hover:text-purple-200 font-extrabold text-xs sm:text-sm flex flex-col items-center justify-center leading-tight transition cursor-pointer">
                                 <span class="text-sm sm:text-base font-black">VB</span>
                                 <span class="text-[10px] font-semibold opacity-90">Visitor Badge</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Radio Assignment Toggle & Radio Number Input -->
                     <div class="flex items-center justify-between flex-wrap gap-3">
                         <div class="flex items-center flex-wrap gap-2.5">
                             <label for="radio-assigned-checkbox" class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-violet-500/50 cursor-pointer select-none transition">
-                                <input 
-                                    type="checkbox" 
-                                    id="radio-assigned-checkbox" 
-                                    onchange="toggleCheckInRadioInput()"
-                                    class="w-5 h-5 rounded accent-violet-500 cursor-pointer"
-                                >
+                                <input type="checkbox" id="radio-assigned-checkbox" onchange="toggleCheckInRadioInput()" class="w-5 h-5 rounded accent-violet-500 cursor-pointer">
                                 <i data-lucide="radio" class="w-5 h-5 text-violet-400"></i>
                                 <span class="text-sm sm:text-base font-bold text-slate-200">Radio Assigned</span>
                             </label>
 
                             <div id="radio-number-input-wrapper" class="hidden items-center">
-                                <input 
-                                    type="text" 
-                                    id="radio-number-input" 
-                                    placeholder="Radio # (e.g. R-04)" 
-                                    autocomplete="off"
-                                    class="h-11 w-44 sm:w-48 bg-slate-950 border-2 border-violet-500/60 focus:border-violet-400 rounded-2xl px-3.5 text-sm sm:text-base font-bold text-violet-200 placeholder-slate-500 outline-none transition"
-                                >
+                                <input type="text" id="radio-number-input" placeholder="Radio # (e.g. R-04)" autocomplete="off" class="h-11 w-44 sm:w-48 bg-slate-950 border-2 border-violet-500/60 focus:border-violet-400 rounded-2xl px-3.5 text-sm sm:text-base font-bold text-violet-200 placeholder-slate-500 outline-none transition">
                             </div>
                         </div>
                         <span class="text-xs text-slate-500">Tap Radio button on active cards to edit #</span>
                     </div>
                 </form>
 
-                <!-- Quick Recent Names Suggestions (One-tap re-entry for returning workers) -->
                 <div id="recent-workers-bar" class="mt-5 pt-4 border-t border-slate-800/80 hidden">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Quick Re-Entry:</span>
@@ -365,7 +265,7 @@
             </div>
         </section>
 
-        <!-- Expected Arrivals / Roster Check-In Panel -->
+        <!-- Expected Arrivals Panel -->
         <section id="expected-arrivals-section" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3 cursor-pointer select-none" onclick="toggleExpectedPanel()">
@@ -375,106 +275,55 @@
                     <div>
                         <div class="flex items-center gap-2.5 flex-wrap">
                             <h2 class="text-xl sm:text-2xl font-bold text-white">Expected Arrivals</h2>
-                            <span id="expected-panel-counts" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
-                                0 pending
-                            </span>
+                            <span id="expected-panel-counts" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">0 pending</span>
                         </div>
                         <p class="text-sm text-slate-400 mt-0.5">Search management's pasted list, pick badge type, add optional radio #, and check in.</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <button 
-                        type="button" 
-                        onclick="openExpectedModal()" 
-                        class="flex items-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer"
-                    >
+                    <button type="button" onclick="openExpectedModal()" class="flex items-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold px-4 py-2.5 rounded-xl text-sm transition cursor-pointer">
                         <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
                         <span>Paste List</span>
                     </button>
-                    <button 
-                        type="button" 
-                        onclick="toggleExpectedPanel()" 
-                        id="expected-collapse-btn"
-                        class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
-                        aria-label="Toggle Expected Arrivals panel"
-                    >
+                    <button type="button" onclick="toggleExpectedPanel()" id="expected-collapse-btn" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer" aria-label="Toggle Expected Arrivals panel">
                         <i data-lucide="chevron-up" id="expected-collapse-icon" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Collapsible Body -->
             <div id="expected-panel-body" class="mt-6 pt-6 border-t border-slate-800 flex flex-col gap-5">
-                <!-- Search & Filter Pills -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="relative flex-1">
                         <i data-lucide="search" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input 
-                            type="text" 
-                            id="search-expected-input" 
-                            oninput="renderExpectedArrivals()"
-                            placeholder="Search expected name, vendor, or ID..." 
-                            autocomplete="off"
-                            class="w-full h-12 bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl pl-11 pr-10 text-base text-white placeholder-slate-500 outline-none transition"
-                        >
-                        <button 
-                            type="button" 
-                            id="clear-expected-search-btn"
-                            onclick="clearExpectedSearch()"
-                            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800"
-                            aria-label="Clear search"
-                        >
+                        <input type="text" id="search-expected-input" oninput="renderExpectedArrivals()" placeholder="Search expected name, vendor, or ID..." autocomplete="off" class="w-full h-12 bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl pl-11 pr-10 text-base text-white placeholder-slate-500 outline-none transition">
+                        <button type="button" id="clear-expected-search-btn" onclick="clearExpectedSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800" aria-label="Clear search">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
-                    <!-- Filter Pills: Pending, Checked In, All -->
                     <div class="flex items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 self-start md:self-auto" role="tablist">
-                        <button 
-                            type="button" 
-                            id="expected-filter-pending"
-                            onclick="setExpectedFilter('pending')"
-                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-500 text-slate-950"
-                        >
+                        <button type="button" id="expected-filter-pending" onclick="setExpectedFilter('pending')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-500 text-slate-950">
                             Pending (<span id="count-filter-pending">0</span>)
                         </button>
-                        <button 
-                            type="button" 
-                            id="expected-filter-checked"
-                            onclick="setExpectedFilter('checked')"
-                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white"
-                        >
+                        <button type="button" id="expected-filter-checked" onclick="setExpectedFilter('checked')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white">
                             Checked In (<span id="count-filter-checked">0</span>)
                         </button>
-                        <button 
-                            type="button" 
-                            id="expected-filter-all"
-                            onclick="setExpectedFilter('all')"
-                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white"
-                        >
+                        <button type="button" id="expected-filter-all" onclick="setExpectedFilter('all')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white">
                             All (<span id="count-filter-all">0</span>)
                         </button>
                     </div>
                 </div>
 
-                <!-- Expected Workers List -->
-                <div id="expected-workers-list" class="flex flex-col gap-3 max-h-[520px] overflow-y-auto pr-1">
-                    <!-- Populated dynamically via JS -->
-                </div>
+                <div id="expected-workers-list" class="flex flex-col gap-3 max-h-[520px] overflow-y-auto pr-1"></div>
 
-                <!-- Empty State when no expected names added -->
                 <div id="empty-expected-state" class="py-10 text-center flex flex-col items-center justify-center bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl">
                     <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-emerald-400 mb-3">
                         <i data-lucide="clipboard-paste" class="w-7 h-7"></i>
                     </div>
                     <h3 class="text-base sm:text-lg font-bold text-slate-200">No Expected List Loaded</h3>
                     <p class="text-slate-400 text-sm max-w-md mt-1 px-4">Paste the list of expected names from management so you can quickly search, pick badge type, assign a radio, and check them in.</p>
-                    <button 
-                        type="button" 
-                        onclick="openExpectedModal()" 
-                        class="mt-4 px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl flex items-center gap-2 transition cursor-pointer"
-                    >
+                    <button type="button" onclick="openExpectedModal()" class="mt-4 px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl flex items-center gap-2 transition cursor-pointer">
                         <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
                         <span>Paste Expected Names</span>
                     </button>
@@ -493,62 +342,30 @@
                     <p class="text-sm text-slate-400 mt-0.5">Tap <strong class="text-slate-200">Check Out</strong> next to a worker's name when leaving.</p>
                 </div>
 
-                <!-- Search Filter for Active Workers -->
                 <div class="relative w-full sm:w-72">
                     <i data-lucide="search" class="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input 
-                        type="text" 
-                        id="search-active-input" 
-                        oninput="renderActiveWorkers()"
-                        placeholder="Filter active workers..." 
-                        class="w-full h-12 bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl pl-11 pr-4 text-base text-white placeholder-slate-500 outline-none transition"
-                    >
+                    <input type="text" id="search-active-input" oninput="renderActiveWorkers()" placeholder="Filter active workers..." class="w-full h-12 bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-xl pl-11 pr-4 text-base text-white placeholder-slate-500 outline-none transition">
                 </div>
             </div>
 
-            <!-- Active Badge Type Filter Pills (All / BB / YB / VB) -->
             <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Active roster badge filter">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Badge Filter:</span>
-                <button
-                    type="button"
-                    id="active-badge-filter-ALL"
-                    onclick="setActiveBadgeFilter('ALL')"
-                    class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-100 text-slate-950 border-white"
-                >
+                <button type="button" id="active-badge-filter-ALL" onclick="setActiveBadgeFilter('ALL')" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-100 text-slate-950 border-white">
                     All (<span id="active-filter-count-ALL">0</span>)
                 </button>
-                <button
-                    type="button"
-                    id="active-badge-filter-BB"
-                    onclick="toggleActiveBadgeFilter('BB')"
-                    class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25"
-                >
+                <button type="button" id="active-badge-filter-BB" onclick="toggleActiveBadgeFilter('BB')" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25">
                     BB (<span id="active-filter-count-BB">0</span>)
                 </button>
-                <button
-                    type="button"
-                    id="active-badge-filter-YB"
-                    onclick="toggleActiveBadgeFilter('YB')"
-                    class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25"
-                >
+                <button type="button" id="active-badge-filter-YB" onclick="toggleActiveBadgeFilter('YB')" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25">
                     YB (<span id="active-filter-count-YB">0</span>)
                 </button>
-                <button
-                    type="button"
-                    id="active-badge-filter-VB"
-                    onclick="toggleActiveBadgeFilter('VB')"
-                    class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25"
-                >
+                <button type="button" id="active-badge-filter-VB" onclick="toggleActiveBadgeFilter('VB')" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25">
                     VB (<span id="active-filter-count-VB">0</span>)
                 </button>
             </div>
 
-            <!-- Active Workers Grid -->
-            <div id="active-workers-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Populated dynamically via JS -->
-            </div>
+            <div id="active-workers-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-            <!-- Empty State when 0 workers inside -->
             <div id="empty-active-state" class="my-auto py-14 text-center flex flex-col items-center justify-center">
                 <div class="w-16 h-16 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-500 mb-4">
                     <i data-lucide="door-open" class="w-8 h-8"></i>
@@ -559,13 +376,12 @@
         </section>
     </main>
 
-    <!-- Toast Notification Banner (Non-blocking feedback) -->
+    <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
 
-    <!-- Modal 0: Paste Expected List Modal -->
+    <!-- Modal 0: Paste Expected List -->
     <div id="expected-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 hidden items-center justify-center p-4 sm:p-6">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl fade-in">
-            <!-- Modal Header -->
             <div class="p-6 border-b border-slate-800 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -577,56 +393,28 @@
                     </div>
                 </div>
                 <button onclick="closeExpectedModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition cursor-pointer" aria-label="Close modal">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                    <i data-lucide="x" class="w-6 h-6"></i>
                 </button>
             </div>
 
-            <!-- Modal Body -->
             <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
-                <!-- Default Batch Settings -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-6">
-                        <label for="paste-default-vendor" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Default Vendor / Company <span class="font-normal text-slate-500">(Optional)</span>
-                        </label>
-                        <input 
-                            type="text" 
-                            id="paste-default-vendor" 
-                            list="vendor-suggestions-list"
-                            placeholder="e.g., ABC Contracting" 
-                            autocomplete="off"
-                            class="w-full h-12 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-xl px-3.5 text-sm font-semibold text-white placeholder-slate-500 outline-none transition"
-                        >
+                        <label for="paste-default-vendor" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Default Vendor / Company <span class="font-normal text-slate-500">(Optional)</span></label>
+                        <input type="text" id="paste-default-vendor" list="vendor-suggestions-list" placeholder="e.g., ABC Contracting" autocomplete="off" class="w-full h-12 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-xl px-3.5 text-sm font-semibold text-white placeholder-slate-500 outline-none transition">
                     </div>
                     <div class="sm:col-span-6">
-                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Default Badge Type
-                        </span>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Default Badge Type</span>
                         <div class="grid grid-cols-3 gap-2">
-                            <button 
-                                type="button" 
-                                id="paste-badge-btn-BB"
-                                onclick="selectPasteBadgeType('BB')"
-                                class="h-12 rounded-xl border-2 border-sky-500 bg-sky-500/20 text-sky-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition"
-                            >
+                            <button type="button" id="paste-badge-btn-BB" onclick="selectPasteBadgeType('BB')" class="h-12 rounded-xl border-2 border-sky-500 bg-sky-500/20 text-sky-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition">
                                 <span class="text-sm font-black text-sky-300">BB</span>
                                 <span class="text-[9px] font-semibold opacity-90">Blue</span>
                             </button>
-                            <button 
-                                type="button" 
-                                id="paste-badge-btn-YB"
-                                onclick="selectPasteBadgeType('YB')"
-                                class="h-12 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-amber-500/50 hover:text-amber-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition"
-                            >
+                            <button type="button" id="paste-badge-btn-YB" onclick="selectPasteBadgeType('YB')" class="h-12 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-amber-500/50 hover:text-amber-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition">
                                 <span class="text-sm font-black">YB</span>
                                 <span class="text-[9px] font-semibold opacity-90">Yellow</span>
                             </button>
-                            <button 
-                                type="button" 
-                                id="paste-badge-btn-VB"
-                                onclick="selectPasteBadgeType('VB')"
-                                class="h-12 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-purple-500/50 hover:text-purple-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition"
-                            >
+                            <button type="button" id="paste-badge-btn-VB" onclick="selectPasteBadgeType('VB')" class="h-12 rounded-xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:border-purple-500/50 hover:text-purple-200 font-extrabold text-xs flex flex-col items-center justify-center leading-tight cursor-pointer transition">
                                 <span class="text-sm font-black">VB</span>
                                 <span class="text-[9px] font-semibold opacity-90">Visitor</span>
                             </button>
@@ -634,52 +422,27 @@
                     </div>
                 </div>
 
-                <!-- Paste Textarea -->
                 <div class="flex flex-col">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="paste-roster-textarea" class="text-sm font-bold text-slate-300">
-                            Expected Worker Names
-                        </label>
-                        <span id="paste-live-count" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">
-                            0 names detected
-                        </span>
+                        <label for="paste-roster-textarea" class="text-sm font-bold text-slate-300">Expected Worker Names</label>
+                        <span id="paste-live-count" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">0 names detected</span>
                     </div>
-                    <textarea 
-                        id="paste-roster-textarea" 
-                        rows="8" 
-                        oninput="updatePastePreviewCount()"
-                        placeholder="Paste names here, e.g.:&#10;1. Ahmed Ali&#10;2. Mohammed Hassan, Gulf Tech, ID-402&#10;- Ravi Kumar | Apex Electric&#10;• Sarah Jenkins"
-                        class="w-full bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl p-4 text-sm sm:text-base font-medium text-white placeholder-slate-500 outline-none resize-y leading-relaxed transition"
-                    ></textarea>
+                    <textarea id="paste-roster-textarea" rows="8" oninput="updatePastePreviewCount()" placeholder="Paste names here, e.g.:&#10;1. Ahmed Ali&#10;2. Mohammed Hassan, Gulf Tech, ID-402&#10;- Ravi Kumar | Apex Electric&#10;• Sarah Jenkins" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-2xl p-4 text-sm sm:text-base font-medium text-white placeholder-slate-500 outline-none resize-y leading-relaxed transition"></textarea>
                     <p class="text-xs text-slate-400 mt-1.5">Tip: Also supports comma (<code class="text-slate-300">,</code>), tab, or pipe (<code class="text-slate-300">|</code>) separated format: <span class="text-slate-300 font-mono">Full Name, Vendor, ID No.</span></p>
                 </div>
             </div>
 
-            <!-- Modal Footer Actions -->
             <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/60 rounded-b-3xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <button 
-                    type="button" 
-                    onclick="clearExpectedRoster()" 
-                    class="py-3 px-4 bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700/60 text-slate-300 hover:text-rose-300 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
-                >
+                <button type="button" onclick="clearExpectedRoster()" class="py-3 px-4 bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700/60 text-slate-300 hover:text-rose-300 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span>Clear Expected List</span>
                 </button>
-
                 <div class="flex flex-col sm:flex-row gap-2.5">
-                    <button 
-                        type="button" 
-                        onclick="importExpectedRoster('replace')" 
-                        class="py-3.5 px-5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
-                    >
+                    <button type="button" onclick="importExpectedRoster('replace')" class="py-3.5 px-5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition cursor-pointer">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                         <span>Replace Roster</span>
                     </button>
-                    <button 
-                        type="button" 
-                        onclick="importExpectedRoster('add')" 
-                        class="py-3.5 px-6 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition cursor-pointer"
-                    >
+                    <button type="button" onclick="importExpectedRoster('add')" class="py-3.5 px-6 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
                         <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.5]"></i>
                         <span>Add to Roster</span>
                     </button>
@@ -688,10 +451,9 @@
         </div>
     </div>
 
-    <!-- Modal 1: Full Activity Log -->
+    <!-- Modal 1: Activity Log -->
     <div id="log-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-40 hidden items-center justify-center p-4 sm:p-6">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl fade-in">
-            <!-- Modal Header -->
             <div class="p-6 border-b border-slate-800 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
@@ -717,9 +479,7 @@
                 </div>
             </div>
 
-            <!-- Modal Body (Scrollable Log Table) -->
             <div class="p-4 sm:p-6 overflow-y-auto flex-1">
-                <!-- Today's Close-of-Duty Total Summary Banner -->
                 <div class="mb-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
                         <i data-lucide="calendar-check" class="w-5 h-5 text-emerald-400 shrink-0"></i>
@@ -737,7 +497,6 @@
                     </div>
                 </div>
 
-                <!-- Today's Hours Spent Per Worker (First Entry to Last Entry/Exit) -->
                 <div id="log-daily-hours-section" class="mb-4 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 hidden">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -746,9 +505,7 @@
                         </div>
                         <span id="log-daily-hours-count" class="text-[11px] font-bold text-slate-400">0 workers</span>
                     </div>
-                    <div id="log-daily-hours-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
-                        <!-- Populated dynamically via JS -->
-                    </div>
+                    <div id="log-daily-hours-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1"></div>
                 </div>
 
                 <div id="log-empty-state" class="py-12 text-center text-slate-500 hidden">
@@ -770,34 +527,26 @@
                                 <th class="pb-3 pr-2 text-right">Duration</th>
                             </tr>
                         </thead>
-                        <tbody id="log-table-body" class="divide-y divide-slate-800/70 text-sm sm:text-base">
-                            <!-- Rows injected dynamically -->
-                        </tbody>
+                        <tbody id="log-table-body" class="divide-y divide-slate-800/70 text-sm sm:text-base"></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/50 rounded-b-3xl flex items-center justify-between">
                 <span id="log-total-count" class="text-sm text-slate-400 font-medium">0 total events</span>
-                <button onclick="closeLogModal()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition cursor-pointer">
-                    Done
-                </button>
+                <button onclick="closeLogModal()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition cursor-pointer">Done</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal 2: Custom Confirmation for Reset / Clear All (Replaces native confirm()) -->
+    <!-- Modal 2: Reset Confirmation -->
     <div id="reset-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl fade-in">
             <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-5">
                 <i data-lucide="alert-triangle" class="w-8 h-8"></i>
             </div>
             <h3 class="text-2xl font-bold text-white">Reset Kiosk Data?</h3>
-            <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-                Choose whether to clear only the active on-site list or wipe all saved history logs and expected roster. We recommend exporting a CSV backup first.
-            </p>
-
+            <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">Choose whether to clear only the active on-site list or wipe all saved history logs and expected roster.</p>
             <div class="mt-6 flex flex-col gap-3">
                 <button onclick="resetActiveOnly()" class="w-full py-3.5 px-4 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold rounded-xl text-left flex items-center justify-between transition cursor-pointer">
                     <div>
@@ -806,7 +555,6 @@
                     </div>
                     <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
                 </button>
-
                 <button onclick="resetEverything()" class="w-full py-3.5 px-4 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-left flex items-center justify-between transition cursor-pointer">
                     <div>
                         <div class="text-base">Clear All Data & Logs</div>
@@ -814,15 +562,12 @@
                     </div>
                     <i data-lucide="trash-2" class="w-5 h-5 shrink-0"></i>
                 </button>
-
-                <button onclick="closeResetModal()" class="w-full py-3.5 px-4 mt-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl transition cursor-pointer">
-                    Cancel
-                </button>
+                <button onclick="closeResetModal()" class="w-full py-3.5 px-4 mt-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-xl transition cursor-pointer">Cancel</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal 3: Site Location & Work Location Configuration -->
+    <!-- Modal 3: Location Settings -->
     <div id="location-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl fade-in">
             <div class="flex items-center justify-between gap-4 mb-5">
@@ -839,48 +584,27 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
             <form onsubmit="saveLocations(event)" class="flex flex-col gap-5">
                 <div>
-                    <label for="input-site-location" class="block text-sm font-bold text-slate-300 mb-2">
-                        Site Location
-                    </label>
-                    <input 
-                        type="text" 
-                        id="input-site-location" 
-                        placeholder="e.g., Main Gate - North Wing" 
-                        autocomplete="off"
-                        class="w-full h-14 bg-slate-950 border-2 border-slate-700 focus:border-amber-500 rounded-2xl px-4 text-base sm:text-lg font-semibold text-white placeholder-slate-500 outline-none transition"
-                    >
+                    <label for="input-site-location" class="block text-sm font-bold text-slate-300 mb-2">Site Location</label>
+                    <input type="text" id="input-site-location" placeholder="e.g., Main Gate - North Wing" autocomplete="off" class="w-full h-14 bg-slate-950 border-2 border-slate-700 focus:border-amber-500 rounded-2xl px-4 text-base sm:text-lg font-semibold text-white placeholder-slate-500 outline-none transition">
                 </div>
-
                 <div>
-                    <label for="input-work-location" class="block text-sm font-bold text-slate-300 mb-2">
-                        Work Location
-                    </label>
-                    <input 
-                        type="text" 
-                        id="input-work-location" 
-                        placeholder="e.g., Electrical & HVAC Zone" 
-                        autocomplete="off"
-                        class="w-full h-14 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-2xl px-4 text-base sm:text-lg font-semibold text-white placeholder-slate-500 outline-none transition"
-                    >
+                    <label for="input-work-location" class="block text-sm font-bold text-slate-300 mb-2">Work Location</label>
+                    <input type="text" id="input-work-location" placeholder="e.g., Electrical & HVAC Zone" autocomplete="off" class="w-full h-14 bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-2xl px-4 text-base sm:text-lg font-semibold text-white placeholder-slate-500 outline-none transition">
                 </div>
-
                 <div class="mt-2 flex flex-col sm:flex-row gap-3">
                     <button type="submit" class="flex-1 py-4 px-6 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-base sm:text-lg rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
                         <i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>
                         <span>Save Locations</span>
                     </button>
-                    <button type="button" onclick="closeLocationModal()" class="py-4 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-2xl transition cursor-pointer">
-                        Cancel
-                    </button>
+                    <button type="button" onclick="closeLocationModal()" class="py-4 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-2xl transition cursor-pointer">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal 3B: Edit / Assign Radio & Radio Number for Active Worker -->
+    <!-- Modal 3B: Radio Assignment -->
     <div id="radio-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl fade-in">
             <div class="flex items-center justify-between gap-4 mb-5">
@@ -897,45 +621,30 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
             <form onsubmit="saveWorkerRadio(event)" class="flex flex-col gap-5">
                 <input type="hidden" id="radio-modal-worker-id">
-
                 <label for="radio-modal-checkbox" class="flex items-center justify-between p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-violet-500/50 cursor-pointer select-none transition">
                     <span class="text-base font-bold text-white">Assign Radio to Worker</span>
                     <input type="checkbox" id="radio-modal-checkbox" onchange="syncRadioModalInputState()" class="w-5 h-5 rounded accent-violet-500 cursor-pointer">
                 </label>
-
                 <div id="radio-modal-number-group">
-                    <label for="radio-modal-number-input" class="block text-sm font-bold text-slate-300 mb-2">
-                        Radio Number / Unit ID
-                    </label>
-                    <input 
-                        type="text" 
-                        id="radio-modal-number-input" 
-                        placeholder="e.g., R-04 or Unit 12" 
-                        autocomplete="off"
-                        class="w-full h-14 bg-slate-950 border-2 border-slate-700 focus:border-violet-500 rounded-2xl px-4 text-base sm:text-lg font-bold text-white placeholder-slate-500 outline-none transition"
-                    >
+                    <label for="radio-modal-number-input" class="block text-sm font-bold text-slate-300 mb-2">Radio Number / Unit ID</label>
+                    <input type="text" id="radio-modal-number-input" placeholder="e.g., R-04 or Unit 12" autocomplete="off" class="w-full h-14 bg-slate-950 border-2 border-slate-700 focus:border-violet-500 rounded-2xl px-4 text-base sm:text-lg font-bold text-white placeholder-slate-500 outline-none transition">
                 </div>
-
                 <div class="mt-1 flex flex-col sm:flex-row gap-3">
                     <button type="submit" class="flex-1 py-4 px-6 bg-violet-500 hover:bg-violet-400 active:scale-[0.98] text-slate-950 font-extrabold text-base rounded-2xl shadow-lg shadow-violet-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
                         <i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>
                         <span>Save Radio</span>
                     </button>
-                    <button type="button" onclick="closeRadioModal()" class="py-4 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-2xl transition cursor-pointer">
-                        Cancel
-                    </button>
+                    <button type="button" onclick="closeRadioModal()" class="py-4 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-2xl transition cursor-pointer">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal 4: Send Exported File & Summary Report to WhatsApp -->
+    <!-- Modal 4: WhatsApp Share -->
     <div id="whatsapp-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4 sm:p-6">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl fade-in">
-            <!-- Modal Header -->
             <div class="p-6 border-b border-slate-800 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-[#25D366]/15 border border-[#25D366]/30 flex items-center justify-center text-[#25D366] shrink-0">
@@ -950,10 +659,7 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-
-            <!-- Modal Body -->
             <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
-                <!-- Native Mobile/Tablet CSV File Share Banner (Shown when Web Share API supports files) -->
                 <div id="native-share-section" class="hidden bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="text-sm font-bold text-emerald-300 flex items-center gap-1.5">
@@ -967,50 +673,27 @@
                         <span>Share CSV File</span>
                     </button>
                 </div>
-
-                <!-- Optional Recipient WhatsApp Phone Number -->
                 <div>
-                    <label for="wa-phone-input" class="block text-sm font-bold text-slate-300 mb-1.5">
-                        Recipient WhatsApp Number <span class="text-slate-500 font-normal">(Optional)</span>
-                    </label>
-                    <input 
-                        type="tel" 
-                        id="wa-phone-input" 
-                        oninput="saveWhatsAppPhone()"
-                        placeholder="e.g., 97333001122 (Country code + number, no +)" 
-                        autocomplete="tel"
-                        class="w-full h-13 bg-slate-950 border-2 border-slate-700 focus:border-[#25D366] rounded-2xl px-4 py-3 text-base font-semibold text-white placeholder-slate-500 outline-none transition"
-                    >
-                    <p class="text-xs text-slate-400 mt-1.5">Include country code without spaces or <code class="text-slate-300">+</code> (e.g., <span class="text-slate-300 font-mono">973...</span>). Leave blank to pick a contact in WhatsApp.</p>
+                    <label for="wa-phone-input" class="block text-sm font-bold text-slate-300 mb-1.5">Recipient WhatsApp Number <span class="text-slate-500 font-normal">(Optional)</span></label>
+                    <input type="tel" id="wa-phone-input" oninput="saveWhatsAppPhone()" placeholder="e.g., 97333001122 (Country code + number, no +)" autocomplete="tel" class="w-full h-13 bg-slate-950 border-2 border-slate-700 focus:border-[#25D366] rounded-2xl px-4 py-3 text-base font-semibold text-white placeholder-slate-500 outline-none transition">
                 </div>
-
-                <!-- Formatted WhatsApp Summary Preview -->
                 <div class="flex flex-col flex-1">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="wa-report-preview" class="text-sm font-bold text-slate-300">
-                            Attendance Report Preview
-                        </label>
+                        <label for="wa-report-preview" class="text-sm font-bold text-slate-300">Attendance Report Preview</label>
                         <button type="button" onclick="copyWhatsAppReport()" class="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition cursor-pointer">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>Copy Report</span>
                         </button>
                     </div>
-                    <textarea 
-                        id="wa-report-preview" 
-                        rows="8" 
-                        readonly
-                        class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed outline-none resize-none"
-                    ></textarea>
+                    <textarea id="wa-report-preview" rows="8" readonly class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed outline-none resize-none"></textarea>
                 </div>
             </div>
-
-            <!-- Modal Footer Actions -->
             <div class="p-4 sm:px-6 border-t border-slate-800 bg-slate-900/60 rounded-b-3xl flex flex-col sm:flex-row gap-3">
                 <button type="button" onclick="launchWhatsAppDirect()" class="flex-1 py-4 px-5 bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.98] text-slate-950 font-extrabold text-base rounded-2xl shadow-lg shadow-[#25D366]/20 flex items-center justify-center gap-2.5 transition cursor-pointer">
                     <i data-lucide="send" class="w-5 h-5"></i>
                     <span>Open WhatsApp</span>
                 </button>
-                <button type="button" onclick="exportCSV()" class="py-4 px-5 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 transition cursor-pointer" title="Download CSV file again">
+                <button type="button" onclick="exportCSV()" class="py-4 px-5 bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 transition cursor-pointer">
                     <i data-lucide="download" class="w-5 h-5"></i>
                     <span>Download CSV</span>
                 </button>
@@ -1018,9 +701,7 @@
         </div>
     </div>
 
-    <!-- Application Logic -->
     <script>
-        // Storage Keys
         const STORAGE_KEY_ACTIVE = 'sitepass_active_workers_v1';
         const STORAGE_KEY_LOGS = 'sitepass_activity_logs_v1';
         const STORAGE_KEY_KNOWN = 'sitepass_known_names_v1';
@@ -1028,19 +709,18 @@
         const STORAGE_KEY_WA_PHONE = 'sitepass_wa_recipient_v1';
         const STORAGE_KEY_EXPECTED = 'sitepass_expected_roster_v1';
 
-        // Application State
-        let activeWorkers = []; // Array of { id, name, workerIdNo, vendorName, badgeType, checkInTime, siteLocation, workLocation, hasRadio, radioNumber }
-        let activityLogs = [];  // Array of { id, name, workerIdNo, vendorName, badgeType, action: 'IN' | 'OUT', timestamp, durationStr, siteLocation, workLocation, hasRadio, radioNumber }
-        let knownNames = [];    // Array of recent unique worker profiles { name, workerIdNo, vendorName, badgeType } (or legacy strings)
-        let expectedRoster = []; // Array of { id, name, vendorName, workerIdNo, badgeType, radioEnabled, radioNumber }
-        let expectedFilter = 'pending'; // 'pending' | 'checked' | 'all'
+        let activeWorkers = [];
+        let activityLogs = [];
+        let knownNames = [];
+        let expectedRoster = [];
+        let expectedFilter = 'pending';
         let expectedPanelExpanded = true;
         let selectedPasteBadgeType = 'BB';
-        let selectedBadgeType = 'BB'; // Default badge type: 'BB' | 'YB' | 'VB'
-        let activeBadgeFilter = 'ALL'; // Active roster badge filter: 'ALL' | 'BB' | 'YB' | 'VB'
-        let siteLocation = '';  // Manual Site Location
-        let workLocation = '';  // Manual Work Location
-        let savedWaPhone = '';  // Saved WhatsApp recipient phone number
+        let selectedBadgeType = 'BB';
+        let activeBadgeFilter = 'ALL';
+        let siteLocation = '';
+        let workLocation = '';
+        let savedWaPhone = '';
 
         const BADGE_META = {
             BB: {
@@ -1097,13 +777,11 @@
             });
         }
 
-        // Update Live Date & Clock
         function updateClock() {
             const now = new Date();
             const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             const dateFormatted = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
-
             const pad2 = (n) => String(n).padStart(2, '0');
             const h24 = now.getHours();
             const ampm = h24 >= 12 ? 'PM' : 'AM';
@@ -1116,7 +794,6 @@
             if (clockEl) clockEl.textContent = timeFormatted;
         }
 
-        // Format Worker Name cleanly (Title Case while preserving full name)
         function formatWorkerName(raw) {
             return String(raw || '')
                 .trim()
@@ -1126,53 +803,33 @@
                 .join(' ');
         }
 
-        // Save All State to localStorage with Graceful Fallback
         function saveToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(activeWorkers));
                 localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(activityLogs));
                 localStorage.setItem(STORAGE_KEY_KNOWN, JSON.stringify(knownNames));
                 localStorage.setItem(STORAGE_KEY_EXPECTED, JSON.stringify(expectedRoster));
-                localStorage.setItem(STORAGE_KEY_LOCATIONS, JSON.stringify({
-                    siteLocation: siteLocation,
-                    workLocation: workLocation
-                }));
+                localStorage.setItem(STORAGE_KEY_LOCATIONS, JSON.stringify({ siteLocation, workLocation }));
                 localStorage.setItem(STORAGE_KEY_WA_PHONE, savedWaPhone);
                 return true;
             } catch (err) {
-                console.warn('localStorage restricted; keeping state in memory:', err);
+                console.warn('localStorage restricted:', err);
                 return false;
             }
         }
 
-        // Load Saved State from localStorage with Safe Defaults
         function loadFromStorage() {
             try {
-                const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
-                const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
-                const savedKnown = localStorage.getItem(STORAGE_KEY_KNOWN);
-                const savedExpected = localStorage.getItem(STORAGE_KEY_EXPECTED);
-                const savedLocations = localStorage.getItem(STORAGE_KEY_LOCATIONS);
-                const savedPhone = localStorage.getItem(STORAGE_KEY_WA_PHONE);
-
-                activeWorkers = savedActive ? JSON.parse(savedActive) : [];
-                activityLogs = savedLogs ? JSON.parse(savedLogs) : [];
-                knownNames = savedKnown ? JSON.parse(savedKnown) : [];
-                expectedRoster = savedExpected ? JSON.parse(savedExpected) : [];
-
-                if (savedLocations) {
-                    const parsedLoc = JSON.parse(savedLocations);
-                    siteLocation = parsedLoc && typeof parsedLoc.siteLocation === 'string' ? parsedLoc.siteLocation : '';
-                    workLocation = parsedLoc && typeof parsedLoc.workLocation === 'string' ? parsedLoc.workLocation : '';
-                } else {
-                    siteLocation = '';
-                    workLocation = '';
-                }
-
-                savedWaPhone = typeof savedPhone === 'string' ? savedPhone : '';
+                activeWorkers = JSON.parse(localStorage.getItem(STORAGE_KEY_ACTIVE) || '[]');
+                activityLogs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS) || '[]');
+                knownNames = JSON.parse(localStorage.getItem(STORAGE_KEY_KNOWN) || '[]');
+                expectedRoster = JSON.parse(localStorage.getItem(STORAGE_KEY_EXPECTED) || '[]');
+                const savedLocations = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCATIONS) || 'null');
+                siteLocation = savedLocations && typeof savedLocations.siteLocation === 'string' ? savedLocations.siteLocation : '';
+                workLocation = savedLocations && typeof savedLocations.workLocation === 'string' ? savedLocations.workLocation : '';
+                savedWaPhone = localStorage.getItem(STORAGE_KEY_WA_PHONE) || '';
                 expectedPanelExpanded = expectedRoster.length > 0;
             } catch (err) {
-                console.warn('Could not load saved kiosk data from localStorage:', err);
                 activeWorkers = [];
                 activityLogs = [];
                 knownNames = [];
@@ -1184,17 +841,175 @@
             }
         }
 
+        function getBadgeCounts(list) {
+            const counts = { BB: 0, YB: 0, VB: 0 };
+            (list || []).forEach(item => {
+                const code = normalizeBadgeType(item.badgeType);
+                counts[code] = (counts[code] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function getTodayEntryStats() {
+            const todayStr = new Date().toDateString();
+            const uniqueByName = new Map();
+            activityLogs.forEach(log => {
+                if (log.action !== 'IN') return;
+                if (new Date(log.timestamp).toDateString() !== todayStr) return;
+                const key = String(log.name || '').trim().toLowerCase();
+                if (!key) return;
+                if (!uniqueByName.has(key)) {
+                    uniqueByName.set(key, normalizeBadgeType(log.badgeType));
+                }
+            });
+            const counts = { BB: 0, YB: 0, VB: 0 };
+            uniqueByName.forEach(code => {
+                counts[code] = (counts[code] || 0) + 1;
+            });
+            return { total: uniqueByName.size, ...counts };
+        }
+
+        function formatHoursMinutes(ms) {
+            const totalMins = Math.max(0, Math.floor(ms / 60000));
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            return `(${hrs}hrs ${mins} minutes)`;
+        }
+
+        function getDailyWorkerSpans() {
+            const todayStr = new Date().toDateString();
+            const activeMap = new Map(activeWorkers.map(w => [w.name.toLowerCase(), w]));
+            const grouped = new Map();
+
+            activityLogs.forEach(log => {
+                const d = new Date(log.timestamp);
+                if (d.toDateString() !== todayStr) return;
+                const key = String(log.name || '').trim().toLowerCase();
+                if (!key) return;
+
+                if (!grouped.has(key)) {
+                    grouped.set(key, {
+                        name: log.name,
+                        badgeType: normalizeBadgeType(log.badgeType),
+                        firstInMs: null,
+                        firstInISO: null,
+                        lastTsMs: d.getTime(),
+                        lastOutISO: log.action === 'OUT' ? log.timestamp : null
+                    });
+                }
+
+                const entry = grouped.get(key);
+                const ts = d.getTime();
+                if (log.action === 'IN') {
+                    if (entry.firstInMs === null || ts < entry.firstInMs) {
+                        entry.firstInMs = ts;
+                        entry.firstInISO = log.timestamp;
+                    }
+                }
+                if (ts > entry.lastTsMs) {
+                    entry.lastTsMs = ts;
+                }
+                if (log.action === 'OUT') {
+                    if (!entry.lastOutISO || ts > new Date(entry.lastOutISO).getTime()) {
+                        entry.lastOutISO = log.timestamp;
+                    }
+                }
+            });
+
+            const nowMs = Date.now();
+            const results = [];
+            grouped.forEach((entry, key) => {
+                const isStillInside = activeMap.has(key);
+                const startMs = entry.firstInMs !== null ? entry.firstInMs : entry.lastTsMs;
+                const endMs = isStillInside ? nowMs : entry.lastTsMs;
+                results.push({
+                    name: entry.name,
+                    badgeType: entry.badgeType,
+                    firstInISO: entry.firstInISO || entry.lastOutISO || new Date(startMs).toISOString(),
+                    lastOutISO: entry.lastOutISO,
+                    isStillInside,
+                    spanFormatted: formatHoursMinutes(endMs - startMs)
+                });
+            });
+
+            return results.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function setActiveBadgeFilter(code) {
+            activeBadgeFilter = code === 'ALL' ? 'ALL' : normalizeBadgeType(code);
+            renderActiveBadgeFilters();
+            renderActiveWorkers();
+        }
+
+        function toggleActiveBadgeFilter(code) {
+            const norm = normalizeBadgeType(code);
+            activeBadgeFilter = activeBadgeFilter === norm ? 'ALL' : norm;
+            renderActiveBadgeFilters();
+            renderActiveWorkers();
+        }
+
+        function renderActiveBadgeFilters() {
+            const counts = getBadgeCounts(activeWorkers);
+            const allCountEl = document.getElementById('active-filter-count-ALL');
+            if (allCountEl) allCountEl.textContent = activeWorkers.length;
+            ['BB', 'YB', 'VB'].forEach(code => {
+                const el = document.getElementById(`active-filter-count-${code}`);
+                if (el) el.textContent = counts[code] || 0;
+            });
+
+            const allBtn = document.getElementById('active-badge-filter-ALL');
+            if (allBtn) {
+                allBtn.className = activeBadgeFilter === 'ALL'
+                    ? 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-100 text-slate-950 border-white'
+                    : 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-900 border-slate-700 text-slate-300 hover:text-white';
+            }
+
+            const pillStyles = {
+                BB: {
+                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-sky-500 text-slate-950 border-sky-300',
+                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25'
+                },
+                YB: {
+                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950 border-amber-200',
+                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
+                },
+                VB: {
+                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-purple-400 text-slate-950 border-purple-200',
+                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25'
+                }
+            };
+
+            ['BB', 'YB', 'VB'].forEach(code => {
+                const btn = document.getElementById(`active-badge-filter-${code}`);
+                if (btn) btn.className = activeBadgeFilter === code ? pillStyles[code].active : pillStyles[code].inactive;
+
+                const heroBtn = document.getElementById(`hero-badge-filter-${code}`);
+                if (heroBtn) {
+                    const isSelected = activeBadgeFilter === code;
+                    const base = code === 'BB'
+                        ? 'border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20'
+                        : code === 'YB'
+                            ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20'
+                            : 'border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20';
+                    const ring = code === 'BB'
+                        ? 'border-sky-400 bg-sky-500/30 ring-2 ring-sky-400/50'
+                        : code === 'YB'
+                            ? 'border-amber-400 bg-amber-500/30 ring-2 ring-amber-400/50'
+                            : 'border-purple-400 bg-purple-500/30 ring-2 ring-purple-400/50';
+                    heroBtn.className = `flex flex-col items-center justify-center rounded-2xl border-2 ${isSelected ? ring : base} px-3 py-2.5 transition cursor-pointer active:scale-95`;
+                }
+            });
+        }
+
         // ============================================================
         // EXPECTED ROSTER / PASTE LIST LOGIC
         // ============================================================
-
         function parsePastedRoster(rawText, defaultVendor = '', defaultBadge = 'BB') {
             const lines = String(rawText || '').split(/\r?\n/);
             const seen = new Set();
             const parsed = [];
 
             lines.forEach(line => {
-                // Strip leading whitespace, numbering (e.g., "1. ", "12) "), bullets ("- ", "• ", "* ")
                 let cleaned = line.trim().replace(/^(?:\d+[\.\)\-:]|\-|\*|•|–|—)\s+/, '').trim();
                 if (!cleaned) return;
 
@@ -1202,15 +1017,10 @@
                 let vendor = defaultVendor ? formatWorkerName(defaultVendor) : '';
                 let workerIdNo = '';
 
-                // Support comma, tab, or pipe separated values: Name, Vendor, ID No.
                 let parts = null;
-                if (cleaned.includes('\t')) {
-                    parts = cleaned.split('\t').map(p => p.trim());
-                } else if (cleaned.includes('|')) {
-                    parts = cleaned.split('|').map(p => p.trim());
-                } else if (cleaned.includes(',')) {
-                    parts = cleaned.split(',').map(p => p.trim());
-                }
+                if (cleaned.includes('\t')) parts = cleaned.split('\t').map(p => p.trim());
+                else if (cleaned.includes('|')) parts = cleaned.split('|').map(p => p.trim());
+                else if (cleaned.includes(',')) parts = cleaned.split(',').map(p => p.trim());
 
                 if (parts && parts.length > 0) {
                     name = formatWorkerName(parts[0]);
@@ -1227,12 +1037,13 @@
 
                 parsed.push({
                     id: 'exp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6) + '_' + parsed.length,
-                    name: name,
+                    name,
                     vendorName: vendor,
-                    workerIdNo: workerIdNo,
+                    workerIdNo,
                     badgeType: normalizeBadgeType(defaultBadge),
                     radioEnabled: false,
-                    radioNumber: ''
+                    radioNumber: '',
+                    checkedInToday: false
                 });
             });
 
@@ -1243,9 +1054,7 @@
             const textarea = document.getElementById('paste-roster-textarea');
             const badge = document.getElementById('paste-live-count');
             if (!textarea || !badge) return;
-
-            const parsed = parsePastedRoster(textarea.value, '', selectedPasteBadgeType);
-            const count = parsed.length;
+            const count = parsePastedRoster(textarea.value, '', selectedPasteBadgeType).length;
             badge.textContent = `${count} ${count === 1 ? 'name' : 'names'} detected`;
             badge.className = count > 0
                 ? 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
@@ -1259,10 +1068,7 @@
             selectPasteBadgeType(selectedPasteBadgeType);
             updatePastePreviewCount();
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
-            setTimeout(() => {
-                const ta = document.getElementById('paste-roster-textarea');
-                if (ta) ta.focus();
-            }, 50);
+            setTimeout(() => document.getElementById('paste-roster-textarea')?.focus(), 50);
         }
 
         function closeExpectedModal() {
@@ -1274,13 +1080,10 @@
         function importExpectedRoster(mode = 'add') {
             const textarea = document.getElementById('paste-roster-textarea');
             const vendorInput = document.getElementById('paste-default-vendor');
-            const rawText = textarea ? textarea.value : '';
-            const defaultVendor = vendorInput ? vendorInput.value.trim() : '';
-
-            const incoming = parsePastedRoster(rawText, defaultVendor, selectedPasteBadgeType);
+            const incoming = parsePastedRoster(textarea?.value || '', vendorInput?.value.trim() || '', selectedPasteBadgeType);
             if (incoming.length === 0) {
                 showToast('No names found to import. Paste at least one name.', 'warning');
-                if (textarea) textarea.focus();
+                textarea?.focus();
                 return;
             }
 
@@ -1305,14 +1108,14 @@
             saveToStorage();
             renderAll();
             closeExpectedModal();
-
-            if (mode === 'replace') {
-                showToast(`Replaced roster with ${addedCount} expected ${addedCount === 1 ? 'worker' : 'workers'}.`, 'success');
-            } else if (addedCount > 0) {
-                showToast(`Added ${addedCount} new ${addedCount === 1 ? 'worker' : 'workers'} to Expected List.`, 'success');
-            } else {
-                showToast('All pasted names are already on the Expected List.', 'info');
-            }
+            showToast(
+                mode === 'replace'
+                    ? `Replaced roster with ${addedCount} expected ${addedCount === 1 ? 'worker' : 'workers'}.`
+                    : addedCount > 0
+                        ? `Added ${addedCount} new ${addedCount === 1 ? 'worker' : 'workers'} to Expected List.`
+                        : 'All pasted names are already on the Expected List.',
+                addedCount > 0 ? 'success' : 'info'
+            );
         }
 
         function clearExpectedRoster() {
@@ -1336,25 +1139,18 @@
             const body = document.getElementById('expected-panel-body');
             const icon = document.getElementById('expected-collapse-icon');
             if (!body) return;
-            if (expectedPanelExpanded) {
-                body.classList.remove('hidden');
-                if (icon) icon.setAttribute('data-lucide', 'chevron-up');
-            } else {
-                body.classList.add('hidden');
-                if (icon) icon.setAttribute('data-lucide', 'chevron-down');
-            }
+            body.classList.toggle('hidden', !expectedPanelExpanded);
+            if (icon) icon.setAttribute('data-lucide', expectedPanelExpanded ? 'chevron-up' : 'chevron-down');
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
         function setExpectedFilter(filter) {
             expectedFilter = filter;
-            const styles = {
-                active: 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-500 text-slate-950',
-                inactive: 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white'
-            };
+            const activeCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-emerald-500 text-slate-950';
+            const inactiveCls = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white';
             ['pending', 'checked', 'all'].forEach(key => {
                 const btn = document.getElementById(`expected-filter-${key}`);
-                if (btn) btn.className = key === filter ? styles.active : styles.inactive;
+                if (btn) btn.className = key === filter ? activeCls : inactiveCls;
             });
             renderExpectedArrivals();
         }
@@ -1384,10 +1180,7 @@
             saveToStorage();
             renderExpectedArrivals();
             if (item.radioEnabled) {
-                setTimeout(() => {
-                    const input = document.getElementById(`exp-radio-input-${expId}`);
-                    if (input) input.focus();
-                }, 30);
+                setTimeout(() => document.getElementById(`exp-radio-input-${expId}`)?.focus(), 30);
             }
         }
 
@@ -1404,7 +1197,7 @@
 
             const hasRadio = Boolean(item.radioEnabled) || Boolean((item.radioNumber || '').trim());
             const radioNum = (item.radioNumber || '').trim();
-            performCheckIn(
+            const checked = performCheckIn(
                 item.name,
                 item.vendorName || '',
                 normalizeBadgeType(item.badgeType),
@@ -1413,17 +1206,33 @@
                 item.workerIdNo || ''
             );
 
-            // Clear search bar so the guard can immediately type the next person
-            const searchInput = document.getElementById('search-expected-input');
-            if (searchInput && searchInput.value.trim()) {
-                searchInput.value = '';
+            if (checked) {
+                item.checkedInToday = true;
+                saveToStorage();
             }
+
+            const searchInput = document.getElementById('search-expected-input');
+            if (searchInput && searchInput.value.trim()) searchInput.value = '';
             renderExpectedArrivals();
         }
 
         function getActiveWorkerMatch(name) {
             const lower = String(name || '').toLowerCase();
             return activeWorkers.find(w => w.name.toLowerCase() === lower) || null;
+        }
+
+        function isExpectedWorkerCheckedIn(item) {
+            if (!item) return false;
+            if (item.checkedInToday) return true;
+            if (getActiveWorkerMatch(item.name)) return true;
+
+            const todayStr = new Date().toDateString();
+            const lower = item.name.toLowerCase();
+            return activityLogs.some(
+                log => log.action === 'IN' &&
+                    (log.name || '').toLowerCase() === lower &&
+                    new Date(log.timestamp).toDateString() === todayStr
+            );
         }
 
         function renderExpectedArrivals() {
@@ -1440,28 +1249,21 @@
             const total = expectedRoster.length;
             let checkedCount = 0;
             expectedRoster.forEach(item => {
-                if (getActiveWorkerMatch(item.name)) checkedCount++;
+                if (isExpectedWorkerCheckedIn(item)) checkedCount++;
             });
             const pendingCount = Math.max(0, total - checkedCount);
 
             if (headerBadge) headerBadge.textContent = `${pendingCount}/${total}`;
-            if (panelCounts) {
-                panelCounts.textContent = total === 0
-                    ? '0 expected'
-                    : `${pendingCount} pending • ${checkedCount} on-site`;
-            }
+            if (panelCounts) panelCounts.textContent = total === 0 ? '0 expected' : `${pendingCount} pending • ${checkedCount} checked in`;
             if (pendingCountEl) pendingCountEl.textContent = pendingCount;
             if (checkedCountEl) checkedCountEl.textContent = checkedCount;
             if (allCountEl) allCountEl.textContent = total;
 
             syncExpectedPanelVisibility();
-
             if (!listEl || !emptyState) return;
 
-            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-            if (clearSearchBtn) {
-                clearSearchBtn.classList.toggle('hidden', query.length === 0);
-            }
+            const query = (searchInput?.value || '').trim().toLowerCase();
+            clearSearchBtn?.classList.toggle('hidden', query.length === 0);
 
             if (total === 0) {
                 listEl.innerHTML = '';
@@ -1474,10 +1276,9 @@
             listEl.classList.remove('hidden');
 
             const filtered = expectedRoster.filter(item => {
-                const isActive = Boolean(getActiveWorkerMatch(item.name));
-                if (expectedFilter === 'pending' && isActive) return false;
-                if (expectedFilter === 'checked' && !isActive) return false;
-
+                const isChecked = isExpectedWorkerCheckedIn(item);
+                if (expectedFilter === 'pending' && isChecked) return false;
+                if (expectedFilter === 'checked' && !isChecked) return false;
                 if (!query) return true;
                 return (
                     item.name.toLowerCase().includes(query) ||
@@ -1488,34 +1289,34 @@
 
             if (filtered.length === 0) {
                 const msg = expectedFilter === 'pending' && pendingCount === 0
-                    ? 'All expected workers are currently checked in!'
+                    ? 'All expected workers have been checked in!'
                     : `No ${expectedFilter === 'all' ? '' : expectedFilter + ' '}expected workers match your filter.`;
-                listEl.innerHTML = `
-                    <div class="py-8 px-4 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl text-sm font-semibold">
-                        ${escapeHtml(msg)}
-                    </div>
-                `;
+                listEl.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl text-sm font-semibold">${escapeHtml(msg)}</div>`;
                 return;
             }
 
             listEl.innerHTML = filtered.map(item => {
                 const activeMatch = getActiveWorkerMatch(item.name);
+                const isChecked = isExpectedWorkerCheckedIn(item);
                 const badgeCode = normalizeBadgeType(item.badgeType);
                 const hasRadio = Boolean(item.radioEnabled);
                 const radioNum = item.radioNumber || '';
 
-                if (activeMatch) {
-                    const activeBadge = getBadgeInfo(activeMatch.badgeType);
-                    const activeRadioTag = activeMatch.hasRadio
+                if (isChecked) {
+                    const activeBadge = activeMatch ? getBadgeInfo(activeMatch.badgeType) : getBadgeInfo(badgeCode);
+                    const activeRadioTag = activeMatch && activeMatch.hasRadio
                         ? (activeMatch.radioNumber ? ` • Radio #${escapeHtml(activeMatch.radioNumber)}` : ' • Radio')
                         : '';
+                    const statusDetail = activeMatch
+                        ? `On-site since ${formatTimeShort(activeMatch.checkInTime)}${activeRadioTag}`
+                        : 'Checked in earlier today (currently off-site)';
                     return `
                         <div class="bg-slate-950/80 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                        On-Site
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                        Checked In
                                     </span>
                                     <span class="text-base sm:text-lg font-bold text-white break-words">${escapeHtml(item.name)}</span>
                                     <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${activeBadge.pillClass}">${activeBadge.code}</span>
@@ -1523,35 +1324,28 @@
                                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                                     ${item.vendorName ? `<span>${escapeHtml(item.vendorName)}</span>` : ''}
                                     ${item.workerIdNo ? `<span class="font-mono text-slate-300">ID: ${escapeHtml(item.workerIdNo)}</span>` : ''}
-                                    <span class="text-emerald-300/90 font-medium">In at ${formatTimeShort(activeMatch.checkInTime)}${activeRadioTag}</span>
+                                    <span class="text-emerald-300/90 font-medium">${statusDetail}</span>
                                 </div>
                             </div>
-                            <button
-                                type="button"
-                                onclick="performCheckOut('${escapeHtml(activeMatch.id)}')"
-                                class="px-4 py-2.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95"
-                            >
-                                <i data-lucide="log-out" class="w-4 h-4"></i>
-                                <span>Check Out</span>
-                            </button>
+                            ${activeMatch ? `
+                                <button type="button" onclick="performCheckOut('${escapeHtml(activeMatch.id)}')" class="px-4 py-2.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 active:scale-95">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                                    <span>Check Out</span>
+                                </button>
+                            ` : `
+                                <span class="px-4 py-2.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-extrabold text-sm rounded-xl inline-flex items-center justify-center gap-1.5 shrink-0">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                    <span>Checked In</span>
+                                </span>
+                            `}
                         </div>
                     `;
                 }
 
-                // Pending Expected Worker Row with Inline Controls
                 const badgeBtns = ['BB', 'YB', 'VB'].map(code => {
                     const isSelected = code === badgeCode;
                     const meta = BADGE_META[code];
-                    return `
-                        <button 
-                            type="button" 
-                            onclick="setExpectedWorkerBadge('${escapeHtml(item.id)}', '${code}')"
-                            title="${meta.label}"
-                            class="h-10 px-3 rounded-xl border-2 text-xs font-black transition cursor-pointer ${isSelected ? meta.activeBtnClass : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-slate-600'}"
-                        >
-                            ${code}
-                        </button>
-                    `;
+                    return `<button type="button" onclick="setExpectedWorkerBadge('${escapeHtml(item.id)}', '${code}')" title="${meta.label}" class="h-10 px-3 rounded-xl border-2 text-xs font-black transition cursor-pointer ${isSelected ? meta.activeBtnClass : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white hover:border-slate-600'}">${code}</button>`;
                 }).join('');
 
                 return `
@@ -1565,43 +1359,16 @@
                                 </div>
                             ` : ''}
                         </div>
-
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <!-- Compact BB / YB / VB Selector -->
-                            <div class="flex items-center gap-1" role="group" aria-label="Badge Type">
-                                ${badgeBtns}
-                            </div>
-
-                            <!-- Quick Radio Toggle & Optional Radio # Input -->
+                            <div class="flex items-center gap-1" role="group" aria-label="Badge Type">${badgeBtns}</div>
                             <div class="flex items-center gap-1.5">
-                                <button 
-                                    type="button" 
-                                    onclick="toggleExpectedWorkerRadio('${escapeHtml(item.id)}')"
-                                    title="Toggle Radio Assignment"
-                                    class="h-10 px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer ${hasRadio ? 'bg-violet-500/20 border-violet-500/60 text-violet-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-violet-500/40 hover:text-violet-300'}"
-                                >
+                                <button type="button" onclick="toggleExpectedWorkerRadio('${escapeHtml(item.id)}')" class="h-10 px-3 rounded-xl border-2 flex items-center gap-1.5 text-xs font-bold transition cursor-pointer ${hasRadio ? 'bg-violet-500/20 border-violet-500/60 text-violet-200' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-violet-500/40 hover:text-violet-300'}">
                                     <i data-lucide="radio" class="w-4 h-4"></i>
                                     <span>${hasRadio ? 'Radio' : 'No Radio'}</span>
                                 </button>
-                                ${hasRadio ? `
-                                    <input 
-                                        type="text" 
-                                        id="exp-radio-input-${escapeHtml(item.id)}"
-                                        value="${escapeHtml(radioNum)}"
-                                        oninput="updateExpectedWorkerRadioNum('${escapeHtml(item.id)}', this.value)"
-                                        placeholder="R-04"
-                                        autocomplete="off"
-                                        class="h-10 w-24 bg-slate-900 border-2 border-violet-500/60 focus:border-violet-400 rounded-xl px-2.5 text-xs font-bold text-violet-200 placeholder-slate-500 outline-none"
-                                    >
-                                ` : ''}
+                                ${hasRadio ? `<input type="text" id="exp-radio-input-${escapeHtml(item.id)}" value="${escapeHtml(radioNum)}" oninput="updateExpectedWorkerRadioNum('${escapeHtml(item.id)}', this.value)" placeholder="R-04" autocomplete="off" class="h-10 w-24 bg-slate-900 border-2 border-violet-500/60 focus:border-violet-400 rounded-xl px-2.5 text-xs font-bold text-violet-200 placeholder-slate-500 outline-none">` : ''}
                             </div>
-
-                            <!-- Bold Green Check In Button -->
-                            <button 
-                                type="button" 
-                                onclick="checkInFromExpected('${escapeHtml(item.id)}')"
-                                class="h-10 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer"
-                            >
+                            <button type="button" onclick="checkInFromExpected('${escapeHtml(item.id)}')" class="h-10 px-5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-sm rounded-xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer">
                                 <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
                                 <span>Check In</span>
                             </button>
@@ -1613,7 +1380,6 @@
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
-        // Main Check-In Input Live Suggestions Dropdown from Pending Expected Roster
         function renderExpectedSuggestionsDropdown() {
             const input = document.getElementById('worker-name-input');
             const dropdown = document.getElementById('expected-suggestions-dropdown');
@@ -1627,7 +1393,7 @@
             }
 
             const matches = expectedRoster.filter(item => {
-                if (getActiveWorkerMatch(item.name)) return false; // Pending only
+                if (getActiveWorkerMatch(item.name)) return false;
                 return (
                     item.name.toLowerCase().includes(query) ||
                     (item.vendorName && item.vendorName.toLowerCase().includes(query)) ||
@@ -1646,11 +1412,7 @@
                 const vendorTag = item.vendorName ? ` • ${escapeHtml(item.vendorName)}` : '';
                 const idTag = item.workerIdNo ? ` • ID: ${escapeHtml(item.workerIdNo)}` : '';
                 return `
-                    <button 
-                        type="button" 
-                        onclick="selectExpectedSuggestion('${escapeHtml(item.id)}')"
-                        class="w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer"
-                    >
+                    <button type="button" onclick="selectExpectedSuggestion('${escapeHtml(item.id)}')" class="w-full px-4 py-3 text-left hover:bg-emerald-500/15 flex items-center justify-between gap-3 transition cursor-pointer">
                         <div class="min-w-0">
                             <div class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(item.name)}</div>
                             <div class="text-xs text-slate-400 truncate">Expected${vendorTag}${idTag}</div>
@@ -1677,16 +1439,14 @@
             if (vendorInput) vendorInput.value = item.vendorName || '';
             if (idInput) idInput.value = item.workerIdNo || '';
             selectBadgeType(item.badgeType || 'BB');
-            if (clearBtn) clearBtn.classList.remove('hidden');
-            if (dropdown) dropdown.classList.add('hidden');
-            if (nameInput) nameInput.focus();
+            clearBtn?.classList.remove('hidden');
+            dropdown?.classList.add('hidden');
+            nameInput?.focus();
         }
 
         // ============================================================
-        // EXISTING CHECK-IN / CHECK-OUT / RADIO / LOG / WHATSAPP LOGIC
+        // CHECK-IN / CHECK-OUT / RADIO / LOG / CSV / WHATSAPP LOGIC
         // ============================================================
-
-        // Toggle Radio Number Input Visibility on Check-In Form
         function toggleCheckInRadioInput() {
             const checkbox = document.getElementById('radio-assigned-checkbox');
             const wrapper = document.getElementById('radio-number-input-wrapper');
@@ -1704,7 +1464,6 @@
             }
         }
 
-        // Check-In Handler
         function handleCheckIn(event) {
             if (event) event.preventDefault();
             const input = document.getElementById('worker-name-input');
@@ -1722,30 +1481,29 @@
             }
 
             const cleanName = formatWorkerName(rawName);
-            const cleanIdNo = idInput && idInput.value.trim() ? idInput.value.trim().toUpperCase() : '';
-            const cleanVendor = vendorInput && vendorInput.value.trim() ? formatWorkerName(vendorInput.value) : '';
+            const cleanIdNo = idInput?.value.trim() ? idInput.value.trim().toUpperCase() : '';
+            const cleanVendor = vendorInput?.value.trim() ? formatWorkerName(vendorInput.value) : '';
             const badgeCode = normalizeBadgeType(selectedBadgeType);
-            const hasRadio = radioCheckbox ? radioCheckbox.checked : false;
+            const hasRadio = Boolean(radioCheckbox?.checked);
             const radioNum = hasRadio && radioNumInput ? radioNumInput.value.trim() : '';
+
             performCheckIn(cleanName, cleanVendor, badgeCode, hasRadio, radioNum, cleanIdNo);
 
             input.value = '';
             if (idInput) idInput.value = '';
             if (vendorInput) vendorInput.value = '';
             if (radioCheckbox) radioCheckbox.checked = false;
-            if (dropdown) dropdown.classList.add('hidden');
+            dropdown?.classList.add('hidden');
             toggleCheckInRadioInput();
-            document.getElementById('clear-input-btn').classList.add('hidden');
+            document.getElementById('clear-input-btn')?.classList.add('hidden');
             input.focus();
         }
 
-        // Core Check-In Logic
         function performCheckIn(name, vendorName = '', badgeType = 'BB', hasRadio = false, radioNumber = '', workerIdNo = '') {
-            // Prevent duplicate simultaneous check-ins for the exact same name
             const alreadyInside = activeWorkers.find(w => w.name.toLowerCase() === name.toLowerCase());
             if (alreadyInside) {
                 showToast(`${alreadyInside.name} is already checked in!`, 'warning');
-                return;
+                return false;
             }
 
             const nowISO = new Date().toISOString();
@@ -1757,7 +1515,6 @@
             const radioFlag = Boolean(hasRadio);
             const cleanRadioNum = radioFlag ? String(radioNumber || '').trim() : '';
 
-            // Check if this radio number is already assigned to another active worker
             if (radioFlag && cleanRadioNum) {
                 const duplicateRadio = activeWorkers.find(
                     w => w.hasRadio && w.radioNumber && w.radioNumber.toLowerCase() === cleanRadioNum.toLowerCase()
@@ -1769,7 +1526,7 @@
 
             const newWorker = {
                 id: 'w_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                name: name,
+                name,
                 workerIdNo: cleanIdNo,
                 vendorName: cleanVendor,
                 badgeType: cleanBadge,
@@ -1780,13 +1537,11 @@
                 radioNumber: cleanRadioNum
             };
 
-            // Add to top of active list
             activeWorkers.unshift(newWorker);
 
-            // Add to activity log
             activityLogs.unshift({
                 id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                name: name,
+                name,
                 workerIdNo: cleanIdNo,
                 vendorName: cleanVendor,
                 badgeType: cleanBadge,
@@ -1799,7 +1554,6 @@
                 radioNumber: cleanRadioNum
             });
 
-            // Maintain up to 8 recent worker profiles (preserving ID No., vendor & badge type) for quick re-entry
             const normalizedKnown = knownNames.map(item =>
                 typeof item === 'string'
                     ? { name: item, workerIdNo: '', vendorName: '', badgeType: 'BB' }
@@ -1807,7 +1561,7 @@
             );
             knownNames = [
                 {
-                    name: name,
+                    name,
                     workerIdNo: cleanIdNo,
                     vendorName: cleanVendor === 'Direct / Unspecified' ? '' : cleanVendor,
                     badgeType: cleanBadge
@@ -1815,14 +1569,21 @@
                 ...normalizedKnown.filter(item => item.name.toLowerCase() !== name.toLowerCase())
             ].slice(0, 8);
 
+            // Keep matching expected roster item marked checked in
+            expectedRoster.forEach(exp => {
+                if (exp.name.toLowerCase() === name.toLowerCase()) {
+                    exp.checkedInToday = true;
+                }
+            });
+
             saveToStorage();
             renderAll();
             const idLabel = cleanIdNo ? ` [ID: ${cleanIdNo}]` : '';
             const radioLabel = radioFlag ? (cleanRadioNum ? ` • Radio #${cleanRadioNum}` : ' • Radio') : '';
             showToast(`${name}${idLabel} (${cleanBadge} • ${cleanVendor}) checked IN${radioLabel}`, 'success');
+            return true;
         }
 
-        // Open Radio Assignment & Radio Number Modal for an Active Worker On-Site
         function openRadioModal(workerId) {
             const worker = activeWorkers.find(w => w.id === workerId);
             if (!worker) return;
@@ -1836,9 +1597,9 @@
             const modal = document.getElementById('radio-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
             if (worker.hasRadio) {
-                setTimeout(() => document.getElementById('radio-modal-number-input').focus(), 40);
+                setTimeout(() => document.getElementById('radio-modal-number-input')?.focus(), 40);
             }
         }
 
@@ -1849,9 +1610,10 @@
         }
 
         function syncRadioModalInputState() {
-            const checked = document.getElementById('radio-modal-checkbox').checked;
+            const checked = document.getElementById('radio-modal-checkbox')?.checked;
             const group = document.getElementById('radio-modal-number-group');
             const input = document.getElementById('radio-modal-number-input');
+            if (!group) return;
             if (checked) {
                 group.classList.remove('opacity-40', 'pointer-events-none');
                 if (input) setTimeout(() => input.focus(), 30);
@@ -1869,13 +1631,12 @@
                 return;
             }
 
-            const hasRadio = document.getElementById('radio-modal-checkbox').checked;
+            const hasRadio = Boolean(document.getElementById('radio-modal-checkbox').checked);
             const radioNumber = hasRadio ? document.getElementById('radio-modal-number-input').value.trim() : '';
 
             worker.hasRadio = hasRadio;
             worker.radioNumber = radioNumber;
 
-            // Also update the worker's latest IN entry in activityLogs so history reflects the assigned radio #
             const latestInLog = activityLogs.find(
                 l => l.action === 'IN' && l.name === worker.name && l.timestamp === worker.checkInTime
             );
@@ -1887,35 +1648,28 @@
             saveToStorage();
             renderAll();
             closeRadioModal();
-
-            if (hasRadio) {
-                showToast(
-                    radioNumber ? `Radio #${radioNumber} assigned to ${worker.name}` : `Radio assigned to ${worker.name}`,
-                    'info'
-                );
-            } else {
-                showToast(`Radio unassigned from ${worker.name}`, 'info');
-            }
+            showToast(
+                hasRadio
+                    ? (radioNumber ? `Radio #${radioNumber} assigned to ${worker.name}` : `Radio assigned to ${worker.name}`)
+                    : `Radio unassigned from ${worker.name}`,
+                'info'
+            );
         }
 
-        // Core Check-Out Logic
         function performCheckOut(workerId) {
             const index = activeWorkers.findIndex(w => w.id === workerId);
             if (index === -1) return;
 
             const worker = activeWorkers[index];
-            const now = new Date();
-            const nowISO = now.toISOString();
+            const nowISO = new Date().toISOString();
             const durationStr = calculateDuration(worker.checkInTime, nowISO);
             const currentSite = siteLocation.trim() || worker.siteLocation || 'Unspecified Site';
             const currentWork = workLocation.trim() || worker.workLocation || 'Unspecified Work Area';
             const hadRadio = Boolean(worker.hasRadio);
             const radioNumber = hadRadio ? (worker.radioNumber || '') : '';
 
-            // Remove from active list
             activeWorkers.splice(index, 1);
 
-            // Record exit in activity log
             activityLogs.unshift({
                 id: 'log_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                 name: worker.name,
@@ -1924,107 +1678,27 @@
                 badgeType: normalizeBadgeType(worker.badgeType),
                 action: 'OUT',
                 timestamp: nowISO,
-                durationStr: durationStr,
+                durationStr,
                 siteLocation: currentSite,
                 workLocation: currentWork,
                 hasRadio: hadRadio,
-                radioNumber: radioNumber
+                radioNumber
             });
 
             saveToStorage();
             renderAll();
-            const collectAlert = hadRadio
-                ? (radioNumber ? ` — Collect Radio #${radioNumber}!` : ' — Collect Radio!')
-                : '';
-            showToast(
-                `${worker.name} checked OUT (${durationStr})${collectAlert}`,
-                hadRadio ? 'warning' : 'info'
-            );
+            const collectAlert = hadRadio ? (radioNumber ? ` — Collect Radio #${radioNumber}!` : ' — Collect Radio!') : '';
+            showToast(`${worker.name} checked OUT (${durationStr})${collectAlert}`, hadRadio ? 'warning' : 'info');
         }
 
-        // Calculate Human-Readable Time On-Site
         function calculateDuration(startISO, endISO) {
             const diffMs = Math.max(0, new Date(endISO) - new Date(startISO));
             const totalMins = Math.floor(diffMs / 60000);
             const hours = Math.floor(totalMins / 60);
             const mins = totalMins % 60;
-
-            if (hours > 0) {
-                return `${hours}h ${mins}m`;
-            }
-            return `${mins}m`;
+            return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
         }
 
-        // Format duration as "2hrs 30 minutes" (exact close-of-day format)
-        function formatHoursMinutes(diffMs) {
-            const totalMins = Math.max(0, Math.floor(diffMs / 60000));
-            const hours = Math.floor(totalMins / 60);
-            const mins = totalMins % 60;
-            const hrLabel = hours === 1 ? 'hr' : 'hrs';
-            const minLabel = mins === 1 ? 'minute' : 'minutes';
-
-            if (hours > 0) {
-                return `${hours}${hrLabel} ${mins} ${minLabel}`;
-            }
-            return `${mins} ${minLabel}`;
-        }
-
-        // Calculate each unique worker's span from FIRST IN of the day to LAST log (or now if still inside)
-        function getDailyWorkerSpans() {
-            const todayStr = new Date().toDateString();
-            const nowMs = Date.now();
-            const map = new Map();
-
-            activityLogs.forEach(log => {
-                const logDate = new Date(log.timestamp);
-                if (isNaN(logDate.getTime()) || logDate.toDateString() !== todayStr) return;
-
-                const name = (log.name || '').trim();
-                const key = name.toLowerCase();
-                if (!key) return;
-
-                const ts = logDate.getTime();
-                if (!map.has(key)) {
-                    map.set(key, {
-                        name,
-                        badgeType: normalizeBadgeType(log.badgeType),
-                        firstInMs: log.action === 'IN' ? ts : null,
-                        lastTsMs: ts,
-                        lastAction: log.action
-                    });
-                } else {
-                    const entry = map.get(key);
-                    if (log.action === 'IN' && (entry.firstInMs === null || ts < entry.firstInMs)) {
-                        entry.firstInMs = ts;
-                    }
-                    if (ts > entry.lastTsMs) {
-                        entry.lastTsMs = ts;
-                        entry.lastAction = log.action;
-                    }
-                }
-            });
-
-            const activeLower = new Set(activeWorkers.map(w => (w.name || '').trim().toLowerCase()));
-
-            return Array.from(map.values())
-                .filter(item => item.firstInMs !== null)
-                .map(item => {
-                    const isStillInside = activeLower.has(item.name.toLowerCase());
-                    const endMs = isStillInside ? Math.max(nowMs, item.lastTsMs) : item.lastTsMs;
-                    const spanMs = Math.max(0, endMs - item.firstInMs);
-                    return {
-                        name: item.name,
-                        badgeType: item.badgeType,
-                        firstInISO: new Date(item.firstInMs).toISOString(),
-                        lastOutISO: new Date(endMs).toISOString(),
-                        isStillInside,
-                        spanFormatted: `(${formatHoursMinutes(spanMs)})`
-                    };
-                })
-                .sort((a, b) => a.name.localeCompare(b.name));
-        }
-
-        // Safe Timestamp Formatting for Display (No fragile locale options)
         function formatTimeShort(isoString) {
             const d = new Date(isoString);
             if (isNaN(d.getTime())) return '--:--';
@@ -2042,7 +1716,6 @@
             return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} • ${formatTimeShort(isoString)}`;
         }
 
-        // Render Header Location Banner
         function renderLocationBanner() {
             const siteEl = document.getElementById('header-site-location');
             const workEl = document.getElementById('header-work-location');
@@ -2051,104 +1724,11 @@
                 siteEl.className = siteLocation.trim() ? 'font-bold text-white break-words' : 'font-semibold text-slate-500 italic';
             }
             if (workEl) {
-                workEl.textContent = workLocation.trim() ? 'Not Set' : 'Not Set';
                 workEl.textContent = workLocation.trim() || 'Not Set';
                 workEl.className = workLocation.trim() ? 'font-bold text-white break-words' : 'font-semibold text-slate-500 italic';
             }
         }
 
-        function getBadgeCounts(workers = activeWorkers) {
-            const counts = { BB: 0, YB: 0, VB: 0 };
-            workers.forEach(w => {
-                const code = normalizeBadgeType(w.badgeType);
-                counts[code] = (counts[code] || 0) + 1;
-            });
-            return counts;
-        }
-
-        function getTodayEntryStats() {
-            const todayStr = new Date().toDateString();
-            const counts = { total: 0, BB: 0, YB: 0, VB: 0 };
-            const seenWorkers = new Set();
-
-            activityLogs.forEach(log => {
-                if (log.action === 'IN' && new Date(log.timestamp).toDateString() === todayStr) {
-                    const key = (log.name || '').trim().toLowerCase();
-                    if (!key || seenWorkers.has(key)) return;
-                    seenWorkers.add(key);
-
-                    counts.total++;
-                    const code = normalizeBadgeType(log.badgeType);
-                    counts[code] = (counts[code] || 0) + 1;
-                }
-            });
-            return counts;
-        }
-
-        function setActiveBadgeFilter(filter) {
-            activeBadgeFilter = filter === 'ALL' ? 'ALL' : normalizeBadgeType(filter);
-            syncActiveBadgeFilterStyles();
-            renderActiveWorkers();
-        }
-
-        function toggleActiveBadgeFilter(code) {
-            const normalized = normalizeBadgeType(code);
-            activeBadgeFilter = activeBadgeFilter === normalized ? 'ALL' : normalized;
-            syncActiveBadgeFilterStyles();
-            renderActiveWorkers();
-        }
-
-        function syncActiveBadgeFilterStyles() {
-            const heroStyles = {
-                BB: {
-                    active: 'flex flex-col items-center justify-center rounded-2xl border-2 border-sky-400 bg-sky-500/30 ring-2 ring-sky-400/50 px-3 py-2.5 transition cursor-pointer active:scale-95',
-                    inactive: 'flex flex-col items-center justify-center rounded-2xl border-2 border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95'
-                },
-                YB: {
-                    active: 'flex flex-col items-center justify-center rounded-2xl border-2 border-amber-400 bg-amber-500/30 ring-2 ring-amber-400/50 px-3 py-2.5 transition cursor-pointer active:scale-95',
-                    inactive: 'flex flex-col items-center justify-center rounded-2xl border-2 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95'
-                },
-                VB: {
-                    active: 'flex flex-col items-center justify-center rounded-2xl border-2 border-purple-400 bg-purple-500/30 ring-2 ring-purple-400/50 px-3 py-2.5 transition cursor-pointer active:scale-95',
-                    inactive: 'flex flex-col items-center justify-center rounded-2xl border-2 border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 px-3 py-2.5 transition cursor-pointer active:scale-95'
-                }
-            };
-
-            const pillStyles = {
-                ALL: {
-                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-100 text-slate-950 border-white',
-                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800'
-                },
-                BB: {
-                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-sky-400 text-slate-950 border-sky-300',
-                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-sky-500/15 border-sky-500/40 text-sky-300 hover:bg-sky-500/25'
-                },
-                YB: {
-                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950 border-amber-300',
-                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
-                },
-                VB: {
-                    active: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-purple-400 text-slate-950 border-purple-300',
-                    inactive: 'px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25'
-                }
-            };
-
-            ['BB', 'YB', 'VB'].forEach(code => {
-                const heroBtn = document.getElementById(`hero-badge-filter-${code}`);
-                if (heroBtn) {
-                    heroBtn.className = activeBadgeFilter === code ? heroStyles[code].active : heroStyles[code].inactive;
-                }
-            });
-
-            ['ALL', 'BB', 'YB', 'VB'].forEach(key => {
-                const pillBtn = document.getElementById(`active-badge-filter-${key}`);
-                if (pillBtn) {
-                    pillBtn.className = activeBadgeFilter === key ? pillStyles[key].active : pillStyles[key].inactive;
-                }
-            });
-        }
-
-        // Render Live Occupancy Counter & Daily Summaries
         function renderOccupancyStats() {
             const count = activeWorkers.length;
             const countEl = document.getElementById('occupancy-count');
@@ -2161,29 +1741,19 @@
             if (labelEl) labelEl.textContent = count === 1 ? 'worker inside' : 'workers inside';
             if (logBadgeEl) logBadgeEl.textContent = activityLogs.length;
 
-            // Update Live BB / YB / VB counts in Hero Card and Active Roster Filter Pills
             const badgeCounts = getBadgeCounts(activeWorkers);
-            const allFilterCountEl = document.getElementById('active-filter-count-ALL');
-            if (allFilterCountEl) allFilterCountEl.textContent = count;
-
             ['BB', 'YB', 'VB'].forEach(code => {
-                const heroCountEl = document.getElementById(`badge-count-${code}`);
-                const filterCountEl = document.getElementById(`active-filter-count-${code}`);
-                if (heroCountEl) heroCountEl.textContent = badgeCounts[code] || 0;
-                if (filterCountEl) filterCountEl.textContent = badgeCounts[code] || 0;
+                const el = document.getElementById(`badge-count-${code}`);
+                if (el) el.textContent = badgeCounts[code] || 0;
             });
-
-            syncActiveBadgeFilterStyles();
 
             const todayStats = getTodayEntryStats();
             const todayTotalEl = document.getElementById('today-total-entries-count');
-            const todayBBEl = document.getElementById('today-badge-count-BB');
-            const todayYBEl = document.getElementById('today-badge-count-YB');
-            const todayVBEl = document.getElementById('today-badge-count-VB');
             if (todayTotalEl) todayTotalEl.textContent = todayStats.total;
-            if (todayBBEl) todayBBEl.textContent = todayStats.BB;
-            if (todayYBEl) todayYBEl.textContent = todayStats.YB;
-            if (todayVBEl) todayVBEl.textContent = todayStats.VB;
+            ['BB', 'YB', 'VB'].forEach(code => {
+                const el = document.getElementById(`today-badge-count-${code}`);
+                if (el) el.textContent = todayStats[code] || 0;
+            });
 
             if (todaySummaryEl) {
                 todaySummaryEl.textContent = `${todayStats.total} unique today`;
@@ -2193,28 +1763,25 @@
             if (radiosSummaryEl) {
                 radiosSummaryEl.innerHTML = `<i data-lucide="radio" class="w-3.5 h-3.5 text-violet-400"></i><span>${radiosOutCount} ${radiosOutCount === 1 ? 'radio' : 'radios'} out</span>`;
             }
+
+            renderActiveBadgeFilters();
         }
 
-        // Render One-Tap Quick Re-Entry Chips & Vendor Datalist
         function renderQuickReEntry() {
             const bar = document.getElementById('recent-workers-bar');
             const list = document.getElementById('recent-workers-list');
             const vendorDatalist = document.getElementById('vendor-suggestions-list');
 
-            // Populate vendor autocomplete suggestions from recent, expected & logged vendors
             if (vendorDatalist) {
                 const vendorSet = new Set();
                 knownNames.forEach(item => {
                     if (item && typeof item === 'object' && item.vendorName) vendorSet.add(item.vendorName);
                 });
-                expectedRoster.forEach(item => {
-                    if (item && item.vendorName) vendorSet.add(item.vendorName);
-                });
                 activityLogs.forEach(log => {
                     if (log.vendorName && log.vendorName !== 'Direct / Unspecified') vendorSet.add(log.vendorName);
                 });
                 vendorDatalist.innerHTML = Array.from(vendorSet)
-                    .slice(0, 20)
+                    .slice(0, 15)
                     .map(v => `<option value="${escapeHtml(v)}"></option>`)
                     .join('');
             }
@@ -2223,9 +1790,7 @@
 
             const activeLower = new Set(activeWorkers.map(w => w.name.toLowerCase()));
             const normalizedKnown = knownNames.map(item =>
-                typeof item === 'string'
-                    ? { name: item, workerIdNo: '', vendorName: '', badgeType: 'BB' }
-                    : item
+                typeof item === 'string' ? { name: item, workerIdNo: '', vendorName: '', badgeType: 'BB' } : item
             );
             const availableRecent = normalizedKnown.filter(item => item.name && !activeLower.has(item.name.toLowerCase()));
 
@@ -2241,12 +1806,7 @@
                 const idLabel = item.workerIdNo ? ` • ID: ${escapeHtml(item.workerIdNo)}` : '';
                 const vendorLabel = item.vendorName ? ` • ${escapeHtml(item.vendorName)}` : '';
                 return `
-                    <button
-                        type="button"
-                        onclick="quickReCheckIn(${idx})"
-                        data-reentry-idx="${idx}"
-                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer text-left whitespace-normal break-words flex items-center gap-2"
-                    >
+                    <button type="button" onclick="quickReCheckIn(${idx})" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 text-xs sm:text-sm font-semibold transition cursor-pointer text-left whitespace-normal break-words flex items-center gap-2">
                         <span>+ ${escapeHtml(item.name)}</span>
                         <span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${badge.pillClass}">${badge.code}</span>
                         ${idLabel ? `<span class="text-slate-300 font-mono text-xs">${idLabel}</span>` : ''}
@@ -2259,32 +1819,27 @@
         function quickReCheckIn(filteredIdx) {
             const activeLower = new Set(activeWorkers.map(w => w.name.toLowerCase()));
             const normalizedKnown = knownNames.map(item =>
-                typeof item === 'string'
-                    ? { name: item, workerIdNo: '', vendorName: '', badgeType: 'BB' }
-                    : item
+                typeof item === 'string' ? { name: item, workerIdNo: '', vendorName: '', badgeType: 'BB' } : item
             );
             const availableRecent = normalizedKnown.filter(item => item.name && !activeLower.has(item.name.toLowerCase()));
             const profile = availableRecent[filteredIdx];
             if (!profile) return;
 
-            const hasRadio = document.getElementById('radio-assigned-checkbox')?.checked || false;
+            const hasRadio = Boolean(document.getElementById('radio-assigned-checkbox')?.checked);
             const radioNum = document.getElementById('radio-number-input')?.value || '';
             performCheckIn(profile.name, profile.vendorName || '', profile.badgeType || 'BB', hasRadio, radioNum, profile.workerIdNo || '');
         }
 
-        // Render Active On-Site Roster Cards (Full Worker Names Without Truncation)
         function renderActiveWorkers() {
             const grid = document.getElementById('active-workers-grid');
             const emptyState = document.getElementById('empty-active-state');
             const searchInput = document.getElementById('search-active-input');
             if (!grid || !emptyState) return;
 
-            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            const query = (searchInput?.value || '').trim().toLowerCase();
             const filtered = activeWorkers.filter(w => {
                 const badgeInfo = getBadgeInfo(w.badgeType);
-                if (activeBadgeFilter !== 'ALL' && badgeInfo.code !== activeBadgeFilter) {
-                    return false;
-                }
+                if (activeBadgeFilter !== 'ALL' && badgeInfo.code !== activeBadgeFilter) return false;
                 return (
                     w.name.toLowerCase().includes(query) ||
                     (w.workerIdNo && w.workerIdNo.toLowerCase().includes(query)) ||
@@ -2309,17 +1864,8 @@
             emptyState.classList.add('hidden');
 
             if (filtered.length === 0) {
-                const filterLabel = activeBadgeFilter !== 'ALL'
-                    ? ` with badge <span class="text-white font-semibold">${activeBadgeFilter}</span>`
-                    : '';
-                const queryLabel = searchInput && searchInput.value.trim()
-                    ? ` matching "<span class="text-white font-semibold">${escapeHtml(searchInput.value)}</span>"`
-                    : '';
-                grid.innerHTML = `
-                    <div class="col-span-full py-10 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl">
-                        No active workers${filterLabel}${queryLabel}.
-                    </div>
-                `;
+                const filterLabel = activeBadgeFilter !== 'ALL' ? ` ${activeBadgeFilter}` : '';
+                grid.innerHTML = `<div class="col-span-full py-10 text-center text-slate-400 bg-slate-950/60 border border-slate-800 rounded-2xl">No active${filterLabel} workers match "<span class="text-white font-semibold">${escapeHtml(searchInput?.value || '')}</span>".</div>`;
                 return;
             }
 
@@ -2339,55 +1885,23 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-start gap-2.5 flex-wrap">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span>
-                                <h3 class="text-lg sm:text-xl font-bold text-white whitespace-normal break-words leading-snug">
-                                    ${escapeHtml(worker.name)}
-                                </h3>
-                                ${workerIdNo ? `
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono font-bold shrink-0">
-                                        <i data-lucide="id-card" class="w-3.5 h-3.5 text-slate-400"></i>
-                                        <span>ID: ${escapeHtml(workerIdNo)}</span>
-                                    </span>
-                                ` : ''}
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-xs font-extrabold tracking-wide shrink-0 ${badgeInfo.pillClass}" title="${badgeInfo.label}">
-                                    <span>${badgeInfo.code} • ${badgeInfo.label}</span>
-                                </span>
-                                ${hasRadio ? `
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-violet-500/15 border border-violet-500/40 text-violet-300 text-xs font-extrabold uppercase tracking-wide shrink-0">
-                                        <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                                        <span>${radioBadgeText}</span>
-                                    </span>
-                                ` : ''}
+                                <h3 class="text-lg sm:text-xl font-bold text-white whitespace-normal break-words leading-snug">${escapeHtml(worker.name)}</h3>
+                                ${workerIdNo ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono font-bold shrink-0"><i data-lucide="id-card" class="w-3.5 h-3.5 text-slate-400"></i><span>ID: ${escapeHtml(workerIdNo)}</span></span>` : ''}
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-xs font-extrabold tracking-wide shrink-0 ${badgeInfo.pillClass}"><span>${badgeInfo.code} • ${badgeInfo.label}</span></span>
+                                ${hasRadio ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-violet-500/15 border border-violet-500/40 text-violet-300 text-xs font-extrabold uppercase tracking-wide shrink-0"><i data-lucide="radio" class="w-3.5 h-3.5"></i><span>${radioBadgeText}</span></span>` : ''}
                             </div>
                             <div class="mt-2 pl-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-400">
-                                <span class="inline-flex items-center gap-1.5 text-slate-200 font-semibold whitespace-normal break-words">
-                                    <i data-lucide="building" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
-                                    ${escapeHtml(vendorDisplay)}
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 text-emerald-300/90 font-medium">
-                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                                    In at ${formatTimeShort(worker.checkInTime)} (${elapsed})
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 whitespace-normal break-words">
-                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                                    ${escapeHtml(worker.siteLocation || 'Unspecified Site')} • ${escapeHtml(worker.workLocation || 'Unspecified Work Area')}
-                                </span>
+                                <span class="inline-flex items-center gap-1.5 text-slate-200 font-semibold whitespace-normal break-words"><i data-lucide="building" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>${escapeHtml(vendorDisplay)}</span>
+                                <span class="inline-flex items-center gap-1.5 text-emerald-300/90 font-medium"><i data-lucide="clock" class="w-3.5 h-3.5"></i>In at ${formatTimeShort(worker.checkInTime)} (${elapsed})</span>
+                                <span class="inline-flex items-center gap-1.5 whitespace-normal break-words"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>${escapeHtml(worker.siteLocation || 'Unspecified Site')} • ${escapeHtml(worker.workLocation || 'Unspecified Work Area')}</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                            <button
-                                type="button"
-                                onclick="openRadioModal('${escapeHtml(worker.id)}')"
-                                title="Assign or Edit Radio & Radio Number"
-                                class="px-3.5 py-3.5 ${hasRadio ? 'bg-violet-500/20 border-violet-500/50 text-violet-300 hover:bg-violet-500/30' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-violet-300 hover:border-violet-500/40'} border font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95"
-                            >
+                            <button type="button" onclick="openRadioModal('${escapeHtml(worker.id)}')" class="px-3.5 py-3.5 ${hasRadio ? 'bg-violet-500/20 border-violet-500/50 text-violet-300 hover:bg-violet-500/30' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-violet-300 hover:border-violet-500/40'} border font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95">
                                 <i data-lucide="radio" class="w-4 h-4"></i>
                                 <span class="sm:hidden lg:inline">${radioButtonText}</span>
                             </button>
-                            <button
-                                type="button"
-                                onclick="performCheckOut('${escapeHtml(worker.id)}')"
-                                class="flex-1 sm:flex-initial px-5 py-3.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 hover:border-rose-500 text-rose-300 hover:text-white font-bold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shrink-0 active:scale-95"
-                            >
+                            <button type="button" onclick="performCheckOut('${escapeHtml(worker.id)}')" class="flex-1 sm:flex-initial px-5 py-3.5 bg-rose-500/15 hover:bg-rose-500 border border-rose-500/40 hover:border-rose-500 text-rose-300 hover:text-white font-bold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shrink-0 active:scale-95">
                                 <i data-lucide="log-out" class="w-4 h-4"></i>
                                 <span>Check Out</span>
                             </button>
@@ -2397,64 +1911,52 @@
             }).join('');
         }
 
-        // Render Activity Log Modal Table (Full Worker Names Preserved)
         function renderLogTable() {
             const tbody = document.getElementById('log-table-body');
             const emptyState = document.getElementById('log-empty-state');
             const tableWrapper = document.getElementById('log-table-wrapper');
             const totalCountEl = document.getElementById('log-total-count');
-            if (!tbody || !emptyState || !tableWrapper) return;
-
-            if (totalCountEl) {
-                totalCountEl.textContent = `${activityLogs.length} total ${activityLogs.length === 1 ? 'event' : 'events'}`;
-            }
 
             const todayStats = getTodayEntryStats();
-            const logTodayTotalEl = document.getElementById('log-today-total');
-            const logTodayBBEl = document.getElementById('log-today-BB');
-            const logTodayYBEl = document.getElementById('log-today-YB');
-            const logTodayVBEl = document.getElementById('log-today-VB');
-            if (logTodayTotalEl) logTodayTotalEl.textContent = todayStats.total;
-            if (logTodayBBEl) logTodayBBEl.textContent = todayStats.BB;
-            if (logTodayYBEl) logTodayYBEl.textContent = todayStats.YB;
-            if (logTodayVBEl) logTodayVBEl.textContent = todayStats.VB;
+            const logTodayTotal = document.getElementById('log-today-total');
+            if (logTodayTotal) logTodayTotal.textContent = todayStats.total;
+            ['BB', 'YB', 'VB'].forEach(code => {
+                const el = document.getElementById(`log-today-${code}`);
+                if (el) el.textContent = todayStats[code] || 0;
+            });
 
-            // Populate Today's First-Entry to Last-Log Hours Summary
-            const dailyHoursSection = document.getElementById('log-daily-hours-section');
-            const dailyHoursList = document.getElementById('log-daily-hours-list');
-            const dailyHoursCount = document.getElementById('log-daily-hours-count');
-            const spans = getDailyWorkerSpans();
-            if (dailyHoursSection && dailyHoursList) {
-                if (spans.length === 0) {
-                    dailyHoursSection.classList.add('hidden');
-                    dailyHoursList.innerHTML = '';
-                } else {
-                    dailyHoursSection.classList.remove('hidden');
-                    if (dailyHoursCount) {
-                        dailyHoursCount.textContent = `${spans.length} ${spans.length === 1 ? 'worker' : 'workers'}`;
-                    }
-                    dailyHoursList.innerHTML = spans.map(s => {
-                        const badgeInfo = getBadgeInfo(s.badgeType);
-                        const statusText = s.isStillInside ? 'Still inside' : `Last out ${formatTimeShort(s.lastOutISO)}`;
+            const hoursSection = document.getElementById('log-daily-hours-section');
+            const hoursList = document.getElementById('log-daily-hours-list');
+            const hoursCount = document.getElementById('log-daily-hours-count');
+            const dailySpans = getDailyWorkerSpans();
+            if (hoursSection && hoursList && hoursCount) {
+                if (dailySpans.length > 0) {
+                    hoursSection.classList.remove('hidden');
+                    hoursCount.textContent = `${dailySpans.length} ${dailySpans.length === 1 ? 'worker' : 'workers'}`;
+                    hoursList.innerHTML = dailySpans.map(s => {
+                        const badge = getBadgeInfo(s.badgeType);
+                        const statusText = s.isStillInside ? 'Still inside' : `Out ${formatTimeShort(s.lastOutISO)}`;
                         return `
-                            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <span class="font-bold text-white text-xs sm:text-sm truncate">${escapeHtml(s.name)}</span>
-                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${badgeInfo.pillClass}">${badgeInfo.code}</span>
+                                    <div class="font-bold text-white truncate flex items-center gap-1.5">
+                                        <span>${escapeHtml(s.name)}</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-black border ${badge.pillClass}">${badge.code}</span>
                                     </div>
-                                    <div class="text-[11px] text-slate-400 mt-0.5">
-                                        First in ${formatTimeShort(s.firstInISO)} • ${statusText}
-                                    </div>
+                                    <div class="text-slate-400">In ${formatTimeShort(s.firstInISO)} • ${statusText}</div>
                                 </div>
-                                <span class="font-mono text-xs font-extrabold text-emerald-300 whitespace-nowrap shrink-0">
-                                    ${escapeHtml(s.spanFormatted)}
-                                </span>
+                                <span class="font-mono font-extrabold text-emerald-300 shrink-0">${escapeHtml(s.spanFormatted)}</span>
                             </div>
                         `;
                     }).join('');
+                } else {
+                    hoursSection.classList.add('hidden');
+                    hoursList.innerHTML = '';
                 }
             }
+
+            if (!tbody || !emptyState || !tableWrapper) return;
+            if (totalCountEl) totalCountEl.textContent = `${activityLogs.length} total ${activityLogs.length === 1 ? 'event' : 'events'}`;
 
             if (activityLogs.length === 0) {
                 emptyState.classList.remove('hidden');
@@ -2471,7 +1973,6 @@
                 const badgeClass = isCheckIn
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                     : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-                const actionLabel = isCheckIn ? 'CHECK IN' : 'CHECK OUT';
                 const hasRadio = Boolean(log.hasRadio);
                 const radioNum = (log.radioNumber || '').trim();
                 const radioDisplay = hasRadio ? (radioNum ? `Yes (#${escapeHtml(radioNum)})` : 'Yes') : 'No';
@@ -2487,75 +1988,53 @@
                         </td>
                         <td class="py-3.5 pr-3 whitespace-normal break-words max-w-[190px]">
                             <div class="font-semibold text-slate-200 text-xs sm:text-sm">${escapeHtml(vendorText)}</div>
-                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${workerBadge.pillClass}">
-                                ${workerBadge.code} (${workerBadge.label})
-                            </span>
+                            <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${workerBadge.pillClass}">${workerBadge.code} (${workerBadge.label})</span>
                         </td>
                         <td class="py-3.5 pr-3 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold border ${badgeClass}">
-                                ${actionLabel}
-                            </span>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold border ${badgeClass}">${isCheckIn ? 'CHECK IN' : 'CHECK OUT'}</span>
                         </td>
                         <td class="py-3.5 pr-3 whitespace-nowrap">
-                            ${hasRadio
-                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-violet-500/15 text-violet-300 border border-violet-500/30"><i data-lucide="radio" class="w-3.5 h-3.5"></i> ${radioDisplay}</span>`
-                                : `<span class="text-xs font-semibold text-slate-500">No</span>`
-                            }
+                            ${hasRadio ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-violet-500/15 text-violet-300 border border-violet-500/30"><i data-lucide="radio" class="w-3.5 h-3.5"></i> ${radioDisplay}</span>` : `<span class="text-xs font-semibold text-slate-500">No</span>`}
                         </td>
                         <td class="py-3.5 pr-3 text-xs sm:text-sm text-slate-300 whitespace-normal break-words max-w-[200px]">
                             <div class="font-semibold text-amber-300/90">${escapeHtml(log.siteLocation || 'Unspecified Site')}</div>
                             <div class="text-slate-400">${escapeHtml(log.workLocation || 'Unspecified Work Area')}</div>
                         </td>
-                        <td class="py-3.5 pr-3 text-xs sm:text-sm text-slate-300 whitespace-nowrap">
-                            ${formatDateTimeFull(log.timestamp)}
-                        </td>
-                        <td class="py-3.5 pr-2 text-right font-mono text-xs sm:text-sm font-semibold text-slate-300 whitespace-nowrap">
-                            ${escapeHtml(log.durationStr || '—')}
-                        </td>
+                        <td class="py-3.5 pr-3 text-xs sm:text-sm text-slate-300 whitespace-nowrap">${formatDateTimeFull(log.timestamp)}</td>
+                        <td class="py-3.5 pr-2 text-right font-mono text-xs sm:text-sm font-semibold text-slate-300 whitespace-nowrap">${escapeHtml(log.durationStr || '—')}</td>
                     </tr>
                 `;
             }).join('');
         }
 
-        // Master Render Function
         function renderAll() {
             renderLocationBanner();
             renderOccupancyStats();
-            renderExpectedArrivals();
             renderQuickReEntry();
+            renderExpectedArrivals();
             renderActiveWorkers();
             renderLogTable();
-            if (typeof lucide !== 'undefined' && lucide.createIcons) {
-                lucide.createIcons();
-            }
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
-        // Build CSV Content & File Object Helper
         function buildCSVData() {
             const headers = ['Worker Name', 'ID No.', 'Vendor Name', 'Badge Code', 'Badge Type', 'Action', 'Radio Assigned', 'Radio Number', 'Site Location', 'Work Location', 'Date', 'Time', 'ISO Timestamp', 'Time On-Site'];
             const rows = activityLogs.map(log => {
                 const d = new Date(log.timestamp);
-                const dateStr = d.toLocaleDateString('en-CA'); // YYYY-MM-DD
+                const dateStr = d.toLocaleDateString('en-CA');
                 const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                const logIdNo = (log.workerIdNo || '').replace(/"/g, '""');
-                const logVendor = (log.vendorName || 'Direct / Unspecified').replace(/"/g, '""');
                 const badgeInfo = getBadgeInfo(log.badgeType);
-                const logSite = (log.siteLocation || siteLocation || 'Unspecified Site').replace(/"/g, '""');
-                const logWork = (log.workLocation || workLocation || 'Unspecified Work Area').replace(/"/g, '""');
-                const radioStatus = log.hasRadio ? 'Yes' : 'No';
-                const radioNum = log.hasRadio ? (log.radioNumber || '').replace(/"/g, '""') : '';
-
                 return [
-                    `"${log.name.replace(/"/g, '""')}"`,
-                    `"${logIdNo}"`,
-                    `"${logVendor}"`,
+                    `"${String(log.name || '').replace(/"/g, '""')}"`,
+                    `"${String(log.workerIdNo || '').replace(/"/g, '""')}"`,
+                    `"${String(log.vendorName || 'Direct / Unspecified').replace(/"/g, '""')}"`,
                     badgeInfo.code,
                     `"${badgeInfo.label}"`,
                     log.action === 'IN' ? 'Check In' : 'Check Out',
-                    radioStatus,
-                    `"${radioNum}"`,
-                    `"${logSite}"`,
-                    `"${logWork}"`,
+                    log.hasRadio ? 'Yes' : 'No',
+                    `"${log.hasRadio ? String(log.radioNumber || '').replace(/"/g, '""') : ''}"`,
+                    `"${String(log.siteLocation || siteLocation || 'Unspecified Site').replace(/"/g, '""')}"`,
+                    `"${String(log.workLocation || workLocation || 'Unspecified Work Area').replace(/"/g, '""')}"`,
                     dateStr,
                     `"${timeStr}"`,
                     log.timestamp,
@@ -2564,61 +2043,44 @@
             });
 
             const csvContent = [headers.join(','), ...rows].join('\n');
-            const todayFilename = new Date().toISOString().slice(0, 10);
-            const filename = `sitepass_log_${todayFilename}.csv`;
+            const filename = `sitepass_log_${new Date().toISOString().slice(0, 10)}.csv`;
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             let file = null;
-            try {
-                file = new File([blob], filename, { type: 'text/csv' });
-            } catch (e) {
-                file = null;
-            }
-
+            try { file = new File([blob], filename, { type: 'text/csv' }); } catch (e) { file = null; }
             return { csvContent, filename, blob, file };
         }
 
-        // Export Activity Log to CSV File (Including Site Location & Work Location)
         function exportCSV(silent = false) {
             if (activityLogs.length === 0) {
                 if (!silent) showToast('No records available to export yet.', 'warning');
                 return false;
             }
-
             const { filename, blob } = buildCSVData();
             const url = URL.createObjectURL(blob);
-
             const link = document.createElement('a');
-            link.setAttribute('href', url);
-            link.setAttribute('download', filename);
+            link.href = url;
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-
-            if (!silent) {
-                showToast('CSV attendance report downloaded!', 'success');
-            }
+            if (!silent) showToast('CSV attendance report downloaded!', 'success');
             return true;
         }
 
-        // Build Formatted WhatsApp Summary Text (Full Worker Names Preserved)
         function buildWhatsAppSummaryText() {
             const now = new Date();
             const dateStr = now.toLocaleDateString([], { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
             const todayStats = getTodayEntryStats();
             const radiosOutCount = activeWorkers.filter(w => Boolean(w.hasRadio)).length;
             const badgeCounts = getBadgeCounts(activeWorkers);
 
-            const currentSite = siteLocation.trim() || 'Not Set';
-            const currentWork = workLocation.trim() || 'Not Set';
-
-            let lines = [
+            const lines = [
                 `*SitePass Attendance Report*`,
                 `Date: ${dateStr} (${timeStr})`,
-                `Site Location: ${currentSite}`,
-                `Work Location: ${currentWork}`,
+                `Site Location: ${siteLocation.trim() || 'Not Set'}`,
+                `Work Location: ${workLocation.trim() || 'Not Set'}`,
                 `Live Occupancy: *${activeWorkers.length}* ${activeWorkers.length === 1 ? 'worker' : 'workers'} inside`,
                 `Badge Breakdown (On-Site): *BB: ${badgeCounts.BB}* | *YB: ${badgeCounts.YB}* | *VB: ${badgeCounts.VB}*`,
                 `Today's Total (Unique Workers): *${todayStats.total}* (*BB: ${todayStats.BB}* | *YB: ${todayStats.YB}* | *VB: ${todayStats.VB}*)`,
@@ -2655,8 +2117,7 @@
 
             const dailySpans = getDailyWorkerSpans();
             if (dailySpans.length > 0) {
-                lines.push(``);
-                lines.push(`*Today's Time On-Site (First Entry → Last Log):*`);
+                lines.push(``, `*Today's Time On-Site (First Entry → Last Log):*`);
                 dailySpans.forEach(s => {
                     const statusLabel = s.isStillInside ? 'Still inside' : `Out: ${formatTimeShort(s.lastOutISO)}`;
                     lines.push(`• ${s.name} [${s.badgeType}] — In: ${formatTimeShort(s.firstInISO)} | ${statusLabel} ${s.spanFormatted}`);
@@ -2666,94 +2127,61 @@
             return lines.join('\n');
         }
 
-        // Check if Browser Supports Native File Sharing via Web Share API
         function canShareCSVNatively() {
-            if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare) {
-                return false;
-            }
+            if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare) return false;
             const { file } = buildCSVData();
             if (!file) return false;
-            try {
-                return navigator.canShare({ files: [file] });
-            } catch (err) {
-                return false;
-            }
+            try { return navigator.canShare({ files: [file] }); } catch (e) { return false; }
         }
 
-        // Primary Entry Point for "Send to WhatsApp" Button
         async function initiateWhatsAppShare() {
             if (activityLogs.length === 0 && activeWorkers.length === 0) {
                 showToast('No attendance records available to send yet.', 'warning');
                 return;
             }
-
-            const supportsNativeFileShare = canShareCSVNatively();
-
-            // Primary on Mobile & Tablet: Trigger Native Share Sheet with Actual .csv File
-            if (supportsNativeFileShare) {
-                const shared = await shareCSVViaNativeSheet();
-                if (shared) return;
-            }
-
-            // Fallback / Desktop / Direct Contact Option: Open WhatsApp Report Modal
-            openWhatsAppModal(supportsNativeFileShare);
+            const supportsNative = canShareCSVNatively();
+            if (supportsNative && await shareCSVViaNativeSheet()) return;
+            openWhatsAppModal(supportsNative);
         }
 
-        // Share CSV File via Mobile/Tablet Native Share Sheet
         async function shareCSVViaNativeSheet() {
             const { file } = buildCSVData();
             if (!file || !navigator.share) return false;
-
-            const summaryText = buildWhatsAppSummaryText();
-
             try {
-                await navigator.share({
-                    files: [file],
-                    title: 'SitePass Attendance Log',
-                    text: summaryText
-                });
+                await navigator.share({ files: [file], title: 'SitePass Attendance Log', text: buildWhatsAppSummaryText() });
                 showToast('Shared CSV report successfully!', 'success');
                 return true;
             } catch (err) {
-                // If user cancelled the share sheet, open the modal so they still have direct WhatsApp options
-                if (err && err.name === 'AbortError') {
+                if (err?.name === 'AbortError') {
                     openWhatsAppModal(true);
                     return true;
                 }
-                console.warn('Native file share fallback:', err);
                 return false;
             }
         }
 
-        // Open WhatsApp Export & Direct Link Modal
-        function openWhatsAppModal(supportsNativeFileShare = canShareCSVNatively()) {
+        function openWhatsAppModal(supportsNative = canShareCSVNatively()) {
             const { filename } = buildCSVData();
+            document.getElementById('wa-csv-filename').textContent = filename;
             const nativeSection = document.getElementById('native-share-section');
             const subtitleEl = document.getElementById('whatsapp-modal-subtitle');
-            const csvFilenameEl = document.getElementById('wa-csv-filename');
-
-            if (csvFilenameEl) csvFilenameEl.textContent = filename;
-
-            if (supportsNativeFileShare) {
+            if (supportsNative) {
                 nativeSection.classList.remove('hidden');
                 subtitleEl.textContent = 'Attach CSV file via Share Sheet or send directly to a WhatsApp number';
             } else {
                 nativeSection.classList.add('hidden');
                 subtitleEl.textContent = 'CSV file downloaded — send the summary report directly to WhatsApp';
-                // Automatically download CSV on desktop/unsupported browsers so user has the file ready to attach
                 if (activityLogs.length > 0) {
                     exportCSV(true);
                     showToast(`Downloaded ${filename} to attach in WhatsApp`, 'info');
                 }
             }
-
             document.getElementById('wa-phone-input').value = savedWaPhone;
             document.getElementById('wa-report-preview').value = buildWhatsAppSummaryText();
-
             const modal = document.getElementById('whatsapp-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
         function closeWhatsAppModal() {
@@ -2762,18 +2190,11 @@
             modal.classList.remove('flex');
         }
 
-        // Save Recipient WhatsApp Number to localStorage
         function saveWhatsAppPhone() {
-            const raw = document.getElementById('wa-phone-input').value || '';
-            savedWaPhone = raw.trim();
-            try {
-                localStorage.setItem(STORAGE_KEY_WA_PHONE, savedWaPhone);
-            } catch (err) {
-                console.error('Could not save WhatsApp number:', err);
-            }
+            savedWaPhone = (document.getElementById('wa-phone-input').value || '').trim();
+            try { localStorage.setItem(STORAGE_KEY_WA_PHONE, savedWaPhone); } catch (e) {}
         }
 
-        // Copy WhatsApp Summary Report to Clipboard (iFrame-safe)
         function copyWhatsAppReport() {
             const textarea = document.getElementById('wa-report-preview');
             textarea.select();
@@ -2781,37 +2202,30 @@
             try {
                 document.execCommand('copy');
                 showToast('Attendance report copied to clipboard!', 'success');
-            } catch (err) {
-                showToast('Could not copy automatically. Please select and copy text.', 'warning');
+            } catch (e) {
+                showToast('Could not copy automatically.', 'warning');
             }
         }
 
-        // Launch WhatsApp Direct Link (wa.me or api.whatsapp.com)
         function launchWhatsAppDirect() {
             const reportText = document.getElementById('wa-report-preview').value || buildWhatsAppSummaryText();
             const encodedText = encodeURIComponent(reportText);
             const cleanDigits = (document.getElementById('wa-phone-input').value || '').replace(/\D/g, '');
-
-            let waUrl = '';
-            if (cleanDigits.length >= 6) {
-                waUrl = `https://wa.me/${cleanDigits}?text=${encodedText}`;
-            } else {
-                waUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
-            }
-
+            const waUrl = cleanDigits.length >= 6
+                ? `https://wa.me/${cleanDigits}?text=${encodedText}`
+                : `https://api.whatsapp.com/send?text=${encodedText}`;
             window.open(waUrl, '_blank', 'noopener,noreferrer');
             showToast('Opening WhatsApp...', 'success');
         }
 
-        // Location Modal Controls
         function openLocationModal() {
             document.getElementById('input-site-location').value = siteLocation;
             document.getElementById('input-work-location').value = workLocation;
             const modal = document.getElementById('location-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
-            setTimeout(() => document.getElementById('input-site-location').focus(), 50);
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+            setTimeout(() => document.getElementById('input-site-location')?.focus(), 50);
         }
 
         function closeLocationModal() {
@@ -2822,30 +2236,20 @@
 
         function saveLocations(event) {
             if (event) event.preventDefault();
-            const siteInput = document.getElementById('input-site-location');
-            const workInput = document.getElementById('input-work-location');
-
-            siteLocation = siteInput ? siteInput.value.trim() : '';
-            workLocation = workInput ? workInput.value.trim() : '';
-
+            siteLocation = document.getElementById('input-site-location')?.value.trim() || '';
+            workLocation = document.getElementById('input-work-location')?.value.trim() || '';
             const persisted = saveToStorage();
             renderAll();
             closeLocationModal();
-
-            if (persisted) {
-                showToast('Locations saved!', 'success');
-            } else {
-                showToast('Locations updated for this session.', 'info');
-            }
+            showToast(persisted ? 'Locations saved!' : 'Locations updated for this session.', persisted ? 'success' : 'info');
         }
 
-        // Log & Reset Modal Controls
         function openLogModal() {
             renderLogTable();
             const modal = document.getElementById('log-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
         function closeLogModal() {
@@ -2858,7 +2262,7 @@
             const modal = document.getElementById('reset-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
 
         function closeResetModal() {
@@ -2867,14 +2271,12 @@
             modal.classList.remove('flex');
         }
 
-        // End-of-Shift Bulk Check-Out
         function resetActiveOnly() {
             if (activeWorkers.length === 0) {
                 closeResetModal();
                 showToast('Occupancy is already 0.', 'info');
                 return;
             }
-
             const nowISO = new Date().toISOString();
             activeWorkers.forEach(worker => {
                 activityLogs.unshift({
@@ -2892,7 +2294,6 @@
                     radioNumber: worker.hasRadio ? (worker.radioNumber || '') : ''
                 });
             });
-
             activeWorkers = [];
             saveToStorage();
             renderAll();
@@ -2900,7 +2301,6 @@
             showToast('All remaining workers checked out.', 'success');
         }
 
-        // Complete Wipe (Preserves configured Site & Work Location settings)
         function resetEverything() {
             activeWorkers = [];
             activityLogs = [];
@@ -2912,33 +2312,26 @@
             showToast('All attendance logs, occupancy & expected list cleared.', 'info');
         }
 
-        // Clear Input Helper
         function clearNameInput() {
             const input = document.getElementById('worker-name-input');
-            const dropdown = document.getElementById('expected-suggestions-dropdown');
             input.value = '';
-            document.getElementById('clear-input-btn').classList.add('hidden');
-            if (dropdown) dropdown.classList.add('hidden');
+            document.getElementById('clear-input-btn')?.classList.add('hidden');
+            document.getElementById('expected-suggestions-dropdown')?.classList.add('hidden');
             input.focus();
         }
 
-        // Custom Non-Blocking Toast Banner
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-
             const styles = {
                 success: 'bg-emerald-600 text-white border-emerald-400',
                 warning: 'bg-amber-500 text-slate-950 border-amber-300',
                 error: 'bg-rose-600 text-white border-rose-400',
                 info: 'bg-slate-800 text-white border-slate-600'
             };
-
             toast.className = `${styles[type] || styles.info} border px-5 py-3.5 rounded-2xl shadow-2xl font-bold text-sm sm:text-base flex items-center gap-2.5 text-center whitespace-normal break-words fade-in`;
             toast.textContent = message;
-
             container.appendChild(toast);
-
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateY(8px)';
@@ -2947,7 +2340,6 @@
             }, 2600);
         }
 
-        // Escape HTML to Prevent XSS
         function escapeHtml(str) {
             return String(str)
                 .replace(/&/g, '&amp;')
@@ -2957,7 +2349,6 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Initialize Kiosk on Load
         function initKiosk() {
             loadFromStorage();
             updateClock();
@@ -2971,20 +2362,12 @@
 
             if (nameInput && clearBtn) {
                 nameInput.addEventListener('input', () => {
-                    if (nameInput.value.trim().length > 0) {
-                        clearBtn.classList.remove('hidden');
-                    } else {
-                        clearBtn.classList.add('hidden');
-                    }
+                    clearBtn.classList.toggle('hidden', nameInput.value.trim().length === 0);
                     renderExpectedSuggestionsDropdown();
                 });
-
-                nameInput.addEventListener('focus', () => {
-                    renderExpectedSuggestionsDropdown();
-                });
+                nameInput.addEventListener('focus', renderExpectedSuggestionsDropdown);
             }
 
-            // Close suggestions dropdown when clicking outside
             document.addEventListener('click', (e) => {
                 if (dropdown && wrapper && !wrapper.contains(e.target)) {
                     dropdown.classList.add('hidden');

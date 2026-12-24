@@ -737,6 +737,20 @@
                     </div>
                 </div>
 
+                <!-- Today's Hours Spent Per Worker (First Entry to Last Entry/Exit) -->
+                <div id="log-daily-hours-section" class="mb-4 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 hidden">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+                            <i data-lucide="clock" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Today's Time On-Site (First Entry → Last Log)</span>
+                        </div>
+                        <span id="log-daily-hours-count" class="text-[11px] font-bold text-slate-400">0 workers</span>
+                    </div>
+                    <div id="log-daily-hours-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
                 <div id="log-empty-state" class="py-12 text-center text-slate-500 hidden">
                     <i data-lucide="file-clock" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
                     <p class="font-semibold text-slate-400">No activity recorded yet</p>
@@ -1941,6 +1955,75 @@
             return `${mins}m`;
         }
 
+        // Format duration as "2hrs 30 minutes" (exact close-of-day format)
+        function formatHoursMinutes(diffMs) {
+            const totalMins = Math.max(0, Math.floor(diffMs / 60000));
+            const hours = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            const hrLabel = hours === 1 ? 'hr' : 'hrs';
+            const minLabel = mins === 1 ? 'minute' : 'minutes';
+
+            if (hours > 0) {
+                return `${hours}${hrLabel} ${mins} ${minLabel}`;
+            }
+            return `${mins} ${minLabel}`;
+        }
+
+        // Calculate each unique worker's span from FIRST IN of the day to LAST log (or now if still inside)
+        function getDailyWorkerSpans() {
+            const todayStr = new Date().toDateString();
+            const nowMs = Date.now();
+            const map = new Map();
+
+            activityLogs.forEach(log => {
+                const logDate = new Date(log.timestamp);
+                if (isNaN(logDate.getTime()) || logDate.toDateString() !== todayStr) return;
+
+                const name = (log.name || '').trim();
+                const key = name.toLowerCase();
+                if (!key) return;
+
+                const ts = logDate.getTime();
+                if (!map.has(key)) {
+                    map.set(key, {
+                        name,
+                        badgeType: normalizeBadgeType(log.badgeType),
+                        firstInMs: log.action === 'IN' ? ts : null,
+                        lastTsMs: ts,
+                        lastAction: log.action
+                    });
+                } else {
+                    const entry = map.get(key);
+                    if (log.action === 'IN' && (entry.firstInMs === null || ts < entry.firstInMs)) {
+                        entry.firstInMs = ts;
+                    }
+                    if (ts > entry.lastTsMs) {
+                        entry.lastTsMs = ts;
+                        entry.lastAction = log.action;
+                    }
+                }
+            });
+
+            const activeLower = new Set(activeWorkers.map(w => (w.name || '').trim().toLowerCase()));
+
+            return Array.from(map.values())
+                .filter(item => item.firstInMs !== null)
+                .map(item => {
+                    const isStillInside = activeLower.has(item.name.toLowerCase());
+                    const endMs = isStillInside ? Math.max(nowMs, item.lastTsMs) : item.lastTsMs;
+                    const spanMs = Math.max(0, endMs - item.firstInMs);
+                    return {
+                        name: item.name,
+                        badgeType: item.badgeType,
+                        firstInISO: new Date(item.firstInMs).toISOString(),
+                        lastOutISO: new Date(endMs).toISOString(),
+                        isStillInside,
+                        spanFormatted: `(${formatHoursMinutes(spanMs)})`
+                    };
+                })
+                .sort((a, b) => a.name.localeCompare(b.name));
+        }
+
         // Safe Timestamp Formatting for Display (No fragile locale options)
         function formatTimeShort(isoString) {
             const d = new Date(isoString);
@@ -2336,6 +2419,43 @@
             if (logTodayYBEl) logTodayYBEl.textContent = todayStats.YB;
             if (logTodayVBEl) logTodayVBEl.textContent = todayStats.VB;
 
+            // Populate Today's First-Entry to Last-Log Hours Summary
+            const dailyHoursSection = document.getElementById('log-daily-hours-section');
+            const dailyHoursList = document.getElementById('log-daily-hours-list');
+            const dailyHoursCount = document.getElementById('log-daily-hours-count');
+            const spans = getDailyWorkerSpans();
+            if (dailyHoursSection && dailyHoursList) {
+                if (spans.length === 0) {
+                    dailyHoursSection.classList.add('hidden');
+                    dailyHoursList.innerHTML = '';
+                } else {
+                    dailyHoursSection.classList.remove('hidden');
+                    if (dailyHoursCount) {
+                        dailyHoursCount.textContent = `${spans.length} ${spans.length === 1 ? 'worker' : 'workers'}`;
+                    }
+                    dailyHoursList.innerHTML = spans.map(s => {
+                        const badgeInfo = getBadgeInfo(s.badgeType);
+                        const statusText = s.isStillInside ? 'Still inside' : `Last out ${formatTimeShort(s.lastOutISO)}`;
+                        return `
+                            <div class="bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="font-bold text-white text-xs sm:text-sm truncate">${escapeHtml(s.name)}</span>
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${badgeInfo.pillClass}">${badgeInfo.code}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">
+                                        First in ${formatTimeShort(s.firstInISO)} • ${statusText}
+                                    </div>
+                                </div>
+                                <span class="font-mono text-xs font-extrabold text-emerald-300 whitespace-nowrap shrink-0">
+                                    ${escapeHtml(s.spanFormatted)}
+                                </span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
             if (activityLogs.length === 0) {
                 emptyState.classList.remove('hidden');
                 tableWrapper.classList.add('hidden');
@@ -2401,8 +2521,8 @@
         function renderAll() {
             renderLocationBanner();
             renderOccupancyStats();
-            renderQuickReEntry();
             renderExpectedArrivals();
+            renderQuickReEntry();
             renderActiveWorkers();
             renderLogTable();
             if (typeof lucide !== 'undefined' && lucide.createIcons) {
@@ -2530,6 +2650,16 @@
                     const actionText = log.action === 'IN' ? 'IN' : `OUT (${log.durationStr || '—'})`;
                     const radioTag = log.hasRadio ? (log.radioNumber ? ` [Radio #${log.radioNumber}]` : ' [Radio]') : '';
                     lines.push(`• ${log.name}${idStr} [${badgeInfo.code}]${vendorStr}${radioTag} — ${actionText} at ${formatTimeShort(log.timestamp)}`);
+                });
+            }
+
+            const dailySpans = getDailyWorkerSpans();
+            if (dailySpans.length > 0) {
+                lines.push(``);
+                lines.push(`*Today's Time On-Site (First Entry → Last Log):*`);
+                dailySpans.forEach(s => {
+                    const statusLabel = s.isStillInside ? 'Still inside' : `Out: ${formatTimeShort(s.lastOutISO)}`;
+                    lines.push(`• ${s.name} [${s.badgeType}] — In: ${formatTimeShort(s.firstInISO)} | ${statusLabel} ${s.spanFormatted}`);
                 });
             }
 
